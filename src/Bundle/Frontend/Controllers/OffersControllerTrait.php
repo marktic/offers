@@ -42,6 +42,13 @@ trait OffersControllerTrait
     protected function newIndexQuery()
     {
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+        $offersTable = $this->getModelManager()->getTable();
+        $partnersTable = OffersModels::partners()->getTable();
+        $partnerCondition = 'partner.status = ?';
+        if ($this->listingTenant !== null) {
+            $partnerCondition .= ' AND partner.tenant = ' . $offersTable . '.tenant'
+                . ' AND partner.tenant_id = ' . $offersTable . '.tenant_id';
+        }
 
         return $this->getModelManager()->newQuery()
             ->where('status = ?', OfferStatus::Published->value)
@@ -49,6 +56,11 @@ trait OffersControllerTrait
             ->where('(valid_until IS NULL OR valid_until >= ?)', $now)
             ->where('(max_claims IS NULL OR claimed_count < max_claims)')
             ->where('(redemption_limit IS NULL OR redeemed_count < redemption_limit)')
+            ->where(
+                'EXISTS (SELECT 1 FROM ' . $partnersTable . ' partner WHERE partner.id = '
+                    . $offersTable . '.partner_id AND ' . $partnerCondition . ')',
+                'active',
+            )
             ->orderBy('featured DESC, position ASC, name ASC');
     }
 
@@ -60,14 +72,7 @@ trait OffersControllerTrait
         /** @var Offer $offer */
         foreach ($offers as $offer) {
             $partner = $offer->partner;
-            if (
-                $partner === null
-                || $partner->status !== 'active'
-                || ($this->listingTenant !== null && (
-                    $partner->tenant !== $offer->tenant
-                    || (string) $partner->tenant_id !== (string) $offer->tenant_id
-                ))
-            ) {
+            if ($partner === null) {
                 continue;
             }
 
