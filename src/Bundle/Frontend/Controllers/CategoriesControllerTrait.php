@@ -18,16 +18,19 @@ trait CategoriesControllerTrait
 
     public function index(?Record $tenant = null)
     {
-        $query = OffersModels::categories()->newQuery()->where('status = ?', 'active');
-        if ($tenant !== null) {
-            $query->where('tenant = ?', $tenant->getManager()->getMorphName())
-                ->where('tenant_id = ?', $tenant->id);
-        }
-        $items = $query->orderBy('position')->orderBy('name')->all();
-        $this->payload()->set('items', $items);
+        $this->getRequest()->setAttribute('tenant', $tenant);
+        $this->doModelsListing();
         $this->payload()->setView('index');
 
         return $this->payload();
+    }
+
+    protected function newIndexQuery()
+    {
+        return $this->getModelManager()->newQuery()
+            ->where('status = ?', 'active')
+            ->orderBy('position')
+            ->orderBy('name');
     }
 
     public function show(string $slug, ?Record $tenant = null)

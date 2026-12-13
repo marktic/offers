@@ -27,21 +27,35 @@ trait OffersControllerTrait
 {
     use AbstractControllerTrait;
 
+    private ?Record $listingTenant = null;
+
     public function index(?Record $tenant = null)
     {
+        $this->listingTenant = $tenant;
+        $this->getRequest()->setAttribute('tenant', $tenant);
+        $this->doModelsListing();
+        $this->payload()->setView('index');
+
+        return $this->payload();
+    }
+
+    protected function newIndexQuery()
+    {
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
-        $query = OffersModels::offers()->newQuery()
+
+        return $this->getModelManager()->newQuery()
             ->where('status = ?', OfferStatus::Published->value)
             ->where('(valid_from IS NULL OR valid_from <= ?)', $now)
             ->where('(valid_until IS NULL OR valid_until >= ?)', $now)
             ->where('(max_claims IS NULL OR claimed_count < max_claims)')
-            ->where('(redemption_limit IS NULL OR redeemed_count < redemption_limit)');
-        if ($tenant !== null) {
-            $query->where('tenant = ?', $tenant->getManager()->getMorphName())
-                ->where('tenant_id = ?', $tenant->id);
-        }
-        $offers = $query->orderBy('featured DESC, position ASC, name ASC')->all();
+            ->where('(redemption_limit IS NULL OR redeemed_count < redemption_limit)')
+            ->orderBy('featured DESC, position ASC, name ASC');
+    }
 
+    protected function indexFindItems($query)
+    {
+        $offers = $this->getModelManager()->findByQuery($query);
+        $this->getRecordPaginator()->count();
         $items = [];
         /** @var Offer $offer */
         foreach ($offers as $offer) {
@@ -49,7 +63,7 @@ trait OffersControllerTrait
             if (
                 $partner === null
                 || $partner->status !== 'active'
-                || ($tenant !== null && (
+                || ($this->listingTenant !== null && (
                     $partner->tenant !== $offer->tenant
                     || (string) $partner->tenant_id !== (string) $offer->tenant_id
                 ))
@@ -71,10 +85,7 @@ trait OffersControllerTrait
             ];
         }
 
-        $this->payload()->set('items', $items);
-        $this->payload()->setView('index');
-
-        return $this->payload();
+        return $items;
     }
 
     public function show(string $slug, ?Record $tenant = null)
