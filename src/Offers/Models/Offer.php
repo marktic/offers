@@ -11,6 +11,8 @@ use Marktic\Offers\Offers\Models\Traits\OfferTrait;
 /**
  * @property int $id
  * @property string $uuid
+ * @property int|string|null $tenant_id
+ * @property string|null $tenant
  * @property int $partner_id
  * @property string $name
  * @property string $slug

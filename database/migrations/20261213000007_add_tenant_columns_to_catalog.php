@@ -28,6 +28,17 @@ final class AddTenantColumnsToCatalog extends AbstractMigration
                 $table->addIndex(['tenant_id', 'tenant'], ['name' => $tableName . '_tenant_idx']);
                 $changed = true;
             }
+            if ($this->hasIndex($tableName, ['slug'])) {
+                $table->removeIndex(['slug']);
+                $changed = true;
+            }
+            if (!$this->hasIndex($tableName, ['tenant_id', 'tenant', 'slug'])) {
+                $table->addIndex(
+                    ['tenant_id', 'tenant', 'slug'],
+                    ['unique' => true, 'name' => $tableName . '_tenant_slug_unique'],
+                );
+                $changed = true;
+            }
 
             if ($changed) {
                 $table->update();

@@ -34,8 +34,15 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
 
         return $this->transaction(function () use ($data): object {
             $table = $this->catalogTable();
-            $data['slug'] = $data['slug'] ?? $this->availableSlug($table, $data['name']);
-            $this->assertSlugAvailable($table, $data['slug']);
+            $tenantId = $data['tenant_id'] ?? null;
+            $tenantType = $data['tenant'] ?? null;
+            $data['slug'] = $data['slug'] ?? $this->availableSlug(
+                $table,
+                $data['name'],
+                $tenantId,
+                $tenantType,
+            );
+            $this->assertSlugAvailable($table, $data['slug'], null, $tenantId, $tenantType);
             $data = ['uuid' => $this->uuid()] + $data;
             $data += ['description' => null];
             if ($this->partnerFields()) {
@@ -70,7 +77,13 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         return $this->transaction(function () use ($id, $data, $tenant): object {
             $current = $this->lockRecord($id, $tenant);
             if (isset($data['slug'])) {
-                $this->assertSlugAvailable($this->catalogTable(), $data['slug'], $id);
+                $this->assertSlugAvailable(
+                    $this->catalogTable(),
+                    $data['slug'],
+                    $id,
+                    $current['tenant_id'],
+                    $current['tenant'],
+                );
             }
             if ($data !== []) {
                 $data['updated_at'] = $this->now();
@@ -240,7 +253,12 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         return $data;
     }
 
-    private function availableSlug(string $table, string $name): string
+    private function availableSlug(
+        string $table,
+        string $name,
+        int|string|null $tenantId,
+        ?string $tenantType,
+    ): string
     {
         $ascii = function_exists('iconv') ? iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name) : $name;
         $base = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($ascii === false ? $name : $ascii)), '-');
@@ -249,7 +267,7 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         }
         $base = rtrim(substr($base, 0, 255), '-');
         $slug = $base;
-        for ($suffix = 2; $this->slugExists($table, $slug); ++$suffix) {
+        for ($suffix = 2; $this->slugExists($table, $slug, null, $tenantId, $tenantType); ++$suffix) {
             $ending = '-' . $suffix;
             $slug = rtrim(substr($base, 0, 255 - strlen($ending)), '-') . $ending;
         }
@@ -257,18 +275,44 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         return $slug;
     }
 
-    private function assertSlugAvailable(string $table, string $slug, ?int $exceptId = null): void
+    private function assertSlugAvailable(
+        string $table,
+        string $slug,
+        ?int $exceptId = null,
+        int|string|null $tenantId = null,
+        ?string $tenantType = null,
+    ): void
     {
-        if ($this->slugExists($table, $slug, $exceptId)) {
+        if ($this->slugExists($table, $slug, $exceptId, $tenantId, $tenantType)) {
             throw new InvalidArgumentException('The ' . $this->entityName() . ' slug is already in use.');
         }
     }
 
-    private function slugExists(string $table, string $slug, ?int $exceptId = null): bool
+    private function slugExists(
+        string $table,
+        string $slug,
+        ?int $exceptId = null,
+        int|string|null $tenantId = null,
+        ?string $tenantType = null,
+    ): bool
     {
+        $where = 'slug = ?';
+        $parameters = [$slug];
+        if ($tenantType === null && $tenantId === null) {
+            $where .= ' AND tenant IS NULL AND tenant_id IS NULL';
+        } else {
+            $where .= ' AND tenant = ? AND tenant_id = ?';
+            $parameters[] = $tenantType;
+            $parameters[] = $tenantId;
+        }
+        if ($exceptId !== null) {
+            $where .= ' AND id <> ?';
+            $parameters[] = $exceptId;
+        }
+
         return $this->fetchRow(
-            'SELECT id FROM ' . $table . ' WHERE slug = ?' . ($exceptId === null ? '' : ' AND id <> ?'),
-            $exceptId === null ? [$slug] : [$slug, $exceptId],
+            'SELECT id FROM ' . $table . ' WHERE ' . $where,
+            $parameters,
         ) !== false;
     }
 

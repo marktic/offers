@@ -57,20 +57,14 @@ class UpdateOffer extends AbstractRedemptionAction
 
         return $this->transaction(function () use ($id, $attributes, $tenant): Offer {
             $current = $this->lockOffer($id, $tenant);
-            if ($tenant !== null && !isset($attributes['partner_id'])) {
-                $partners = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
-                $partnerExists = $this->database()->fetchOne(
-                    'SELECT id FROM ' . $partners . ' WHERE id = ? AND tenant = ? AND tenant_id = ?',
-                    [
-                        (int) $current['partner_id'],
-                        $tenant->getManager()->getMorphName(),
-                        $tenant->id,
-                    ],
-                );
-                if ($partnerExists === false) {
-                    throw new OfferNotFound('Offer partner not found.');
-                }
-            }
+            $tenantType = $tenant?->getManager()->getMorphName() ?? $current['tenant'];
+            $tenantId = $tenant?->id ?? $current['tenant_id'];
+            $tenantCondition = $tenantType === null && $tenantId === null
+                ? 'tenant IS NULL AND tenant_id IS NULL'
+                : 'tenant = ? AND tenant_id = ?';
+            $tenantParameters = $tenantType === null && $tenantId === null
+                ? []
+                : [$tenantType, $tenantId];
             $data = [];
             foreach (['name', 'description', 'summary', 'valid_from', 'valid_until', 'code', 'url', 'terms'] as $field) {
                 if (array_key_exists($field, $attributes)) {
@@ -84,22 +78,20 @@ class UpdateOffer extends AbstractRedemptionAction
                 $data['slug'] = $this->slug((string) ($attributes['slug'] ?? $attributes['name']));
             }
 
+            $partnerId = isset($attributes['partner_id'])
+                ? filter_var($attributes['partner_id'], FILTER_VALIDATE_INT)
+                : (int) $current['partner_id'];
+            if ($partnerId === false || $partnerId < 1) {
+                throw new InvalidArgumentException('partner_id must be a positive integer.');
+            }
+            $partners = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
+            if ($this->database()->fetchOne(
+                'SELECT id FROM ' . $partners . ' WHERE id = ? AND ' . $tenantCondition,
+                [$partnerId, ...$tenantParameters],
+            ) === false) {
+                throw new OfferNotFound('Offer partner not found.');
+            }
             if (isset($attributes['partner_id'])) {
-                $partnerId = filter_var($attributes['partner_id'], FILTER_VALIDATE_INT);
-                if ($partnerId === false || $partnerId < 1) {
-                    throw new InvalidArgumentException('partner_id must be a positive integer.');
-                }
-                $partners = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
-                $partnerSql = 'SELECT id FROM ' . $partners . ' WHERE id = ?';
-                $partnerParameters = [$partnerId];
-                if ($tenant !== null) {
-                    $partnerSql .= ' AND tenant = ? AND tenant_id = ?';
-                    $partnerParameters[] = $tenant->getManager()->getMorphName();
-                    $partnerParameters[] = $tenant->id;
-                }
-                if ($this->database()->fetchOne($partnerSql, $partnerParameters) === false) {
-                    throw new OfferNotFound('Offer partner not found.');
-                }
                 $data['partner_id'] = $partnerId;
             }
 
@@ -213,7 +205,7 @@ class UpdateOffer extends AbstractRedemptionAction
 
             if (array_key_exists('category_ids', $attributes)) {
                 $categoryIds = $this->categoryIds($attributes['category_ids']);
-                $this->assertCategoriesBelongToTenant($categoryIds, $tenant);
+                $this->assertCategoriesBelongToTenant($categoryIds, $tenantType, $tenantId);
                 $pivot = $this->table(OffersModels::OFFER_CATEGORIES, OffersModels::OFFER_CATEGORIES_TABLE);
                 $this->database()->execute('DELETE FROM ' . $pivot . ' WHERE offer_id = ?', [$id]);
                 $now = $this->now();
@@ -278,21 +270,29 @@ class UpdateOffer extends AbstractRedemptionAction
         return array_values($ids);
     }
 
-    private function assertCategoriesBelongToTenant(array $categoryIds, ?Record $tenant): void
+    private function assertCategoriesBelongToTenant(
+        array $categoryIds,
+        ?string $tenantType,
+        int|string|null $tenantId,
+    ): void
     {
-        if ($tenant === null || $categoryIds === []) {
+        if ($categoryIds === []) {
             return;
         }
 
         $categories = $this->table(OffersModels::CATEGORIES, \Marktic\Offers\Categories\Models\Categories::TABLE);
         $placeholders = implode(', ', array_fill(0, count($categoryIds), '?'));
+        $tenantCondition = $tenantType === null && $tenantId === null
+            ? 'tenant IS NULL AND tenant_id IS NULL'
+            : 'tenant = ? AND tenant_id = ?';
+        $parameters = $categoryIds;
+        if ($tenantType !== null || $tenantId !== null) {
+            $parameters[] = $tenantType;
+            $parameters[] = $tenantId;
+        }
         $rows = $this->database()->fetchAll(
-            'SELECT id FROM ' . $categories . ' WHERE id IN (' . $placeholders . ') AND tenant = ? AND tenant_id = ?',
-            [
-                ...$categoryIds,
-                $tenant->getManager()->getMorphName(),
-                $tenant->id,
-            ],
+            'SELECT id FROM ' . $categories . ' WHERE id IN (' . $placeholders . ') AND ' . $tenantCondition,
+            $parameters,
         );
         if (count($rows) !== count($categoryIds)) {
             throw new OfferNotFound('Offer category not found.');

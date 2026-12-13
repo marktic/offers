@@ -11,6 +11,8 @@ use Marktic\Offers\Partners\Models\Traits\PartnerTrait;
 /**
  * @property int $id
  * @property string $uuid
+ * @property int|string|null $tenant_id
+ * @property string|null $tenant
  * @property string $name
  * @property string $slug
  * @property string|null $description

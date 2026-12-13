@@ -154,6 +154,8 @@ class CreateOffer extends AbstractRedemptionAction
                 $partnerSql .= ' AND tenant = ? AND tenant_id = ?';
                 $partnerParameters[] = $tenant->getManager()->getMorphName();
                 $partnerParameters[] = $tenant->id;
+            } else {
+                $partnerSql .= ' AND tenant IS NULL AND tenant_id IS NULL';
             }
             $partner = $this->database()->fetchOne(
                 $partnerSql,
@@ -162,7 +164,11 @@ class CreateOffer extends AbstractRedemptionAction
             if ($partner === false) {
                 throw new OfferNotFound('Offer partner not found.');
             }
-            $this->assertCategoriesBelongToTenant($categoryIds, $tenant);
+            $this->assertCategoriesBelongToTenant(
+                $categoryIds,
+                $tenant?->getManager()->getMorphName(),
+                $tenant?->id,
+            );
 
             $now = $this->now();
             $offerData = [
@@ -266,21 +272,29 @@ class CreateOffer extends AbstractRedemptionAction
         return array_values($ids);
     }
 
-    private function assertCategoriesBelongToTenant(array $categoryIds, ?Record $tenant): void
+    private function assertCategoriesBelongToTenant(
+        array $categoryIds,
+        ?string $tenantType,
+        int|string|null $tenantId,
+    ): void
     {
-        if ($tenant === null || $categoryIds === []) {
+        if ($categoryIds === []) {
             return;
         }
 
         $categories = $this->table(OffersModels::CATEGORIES, \Marktic\Offers\Categories\Models\Categories::TABLE);
         $placeholders = implode(', ', array_fill(0, count($categoryIds), '?'));
+        $tenantCondition = $tenantType === null && $tenantId === null
+            ? 'tenant IS NULL AND tenant_id IS NULL'
+            : 'tenant = ? AND tenant_id = ?';
+        $parameters = $categoryIds;
+        if ($tenantType !== null || $tenantId !== null) {
+            $parameters[] = $tenantType;
+            $parameters[] = $tenantId;
+        }
         $rows = $this->database()->fetchAll(
-            'SELECT id FROM ' . $categories . ' WHERE id IN (' . $placeholders . ') AND tenant = ? AND tenant_id = ?',
-            [
-                ...$categoryIds,
-                $tenant->getManager()->getMorphName(),
-                $tenant->id,
-            ],
+            'SELECT id FROM ' . $categories . ' WHERE id IN (' . $placeholders . ') AND ' . $tenantCondition,
+            $parameters,
         );
         if (count($rows) !== count($categoryIds)) {
             throw new OfferNotFound('Offer category not found.');
