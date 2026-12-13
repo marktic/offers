@@ -41,7 +41,11 @@ class ListAvailableOffers extends AbstractRedemptionAction
         $parameters = ['active', $this->now(), $this->now()];
         if (array_key_exists('tenant', $filters)) {
             $tenant = $filters['tenant'];
-            if (!$tenant instanceof Record) {
+            if (
+                !$tenant instanceof Record
+                || !is_int($tenant->id) && !(is_string($tenant->id) && ctype_digit($tenant->id))
+                || (int) $tenant->id < 1
+            ) {
                 throw new InvalidArgumentException('tenant must be a host record.');
             }
             $conditions[] = 'o.tenant = ? AND o.tenant_id = ?';

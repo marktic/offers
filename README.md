@@ -74,6 +74,35 @@ Custom offer and partner records should also implement MediaLibrary's `HasMedia`
 interface. Repository relations resolve the configured repositories, so map
 all customized repositories when customizing related model classes.
 
+## Tenant-scoped catalogs
+
+Partners, categories, and offers support polymorphic ownership using nullable
+`tenant_id` and `tenant` columns. Pass a trusted host `Nip\Records\Record` to
+the `tenant` attribute when creating these records. Offers can only be created
+with a partner and categories owned by the same tenant. List actions accept
+the same record as a `tenant` filter, and update/delete/publish/archive actions
+accept it as their final argument to scope the target record. Frontend
+controller traits also accept the tenant record as their final argument.
+Omitting a tenant preserves the package's existing unscoped behavior. Resolve
+the tenant server-side; never trust a tenant identifier supplied by a client.
+
+```php
+use Marktic\Offers\Offers\Actions\ListAvailableOffers;
+use Marktic\Offers\Partners\Actions\CreatePartner;
+
+$partner = (new CreatePartner())->handle([
+    'name' => 'SportGuru',
+    'tenant' => $tenantRecord,
+]);
+
+$offers = (new ListAvailableOffers())->handle([
+    'tenant' => $tenantRecord,
+]);
+```
+
+Records expose `populateFromTenant($tenantRecord)` and a `Tenant` morph
+relation. Their repositories also support the `tenant` record filter.
+
 Administrative routes and media upload endpoints must be protected by the
 host's authentication, authorization and request-forgery protections. Resolve
 the redemption subject on the server, and check eligibility before disclosing

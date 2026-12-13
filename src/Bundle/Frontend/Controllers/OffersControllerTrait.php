@@ -30,17 +30,17 @@ trait OffersControllerTrait
     public function index(?Record $tenant = null)
     {
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
-        $offers = OffersModels::offers()->newQuery()
+        $query = OffersModels::offers()->newQuery()
             ->where('status = ?', OfferStatus::Published->value)
             ->where('(valid_from IS NULL OR valid_from <= ?)', $now)
             ->where('(valid_until IS NULL OR valid_until >= ?)', $now)
             ->where('(max_claims IS NULL OR claimed_count < max_claims)')
-            ->where('(redemption_limit IS NULL OR redeemed_count < redemption_limit)')
-            ->where($tenant === null ? '1 = 1' : 'tenant = ? AND tenant_id = ?', ...(
-                $tenant === null ? [] : [$tenant->getManager()->getMorphName(), $tenant->id]
-            ))
-            ->orderBy('featured DESC, position ASC, name ASC')
-            ->all();
+            ->where('(redemption_limit IS NULL OR redeemed_count < redemption_limit)');
+        if ($tenant !== null) {
+            $query->where('tenant = ?', $tenant->getManager()->getMorphName())
+                ->where('tenant_id = ?', $tenant->id);
+        }
+        $offers = $query->orderBy('featured DESC, position ASC, name ASC')->all();
 
         $items = [];
         /** @var Offer $offer */
@@ -92,7 +92,17 @@ trait OffersControllerTrait
         $offer = $offers[0] ?? null;
         if (
             $offer !== null
-            && (!$offer->partner || !$offer->partner->isActive() || !$offer->isAvailable())
+            && (
+                !$offer->partner
+                || !$offer->partner->isActive()
+                || !$offer->isAvailable()
+                || ($tenant !== null && (
+                    $offer->tenant !== $tenant->getManager()->getMorphName()
+                    || (string) $offer->tenant_id !== (string) $tenant->id
+                    || $offer->partner->tenant !== $offer->tenant
+                    || (string) $offer->partner->tenant_id !== (string) $offer->tenant_id
+                ))
+            )
         ) {
             $offer = null;
         }

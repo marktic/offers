@@ -83,7 +83,14 @@ class CreateOffer extends AbstractRedemptionAction
         }
         $categoryIds = $this->categoryIds($attributes['category_ids'] ?? []);
         $tenant = $attributes['tenant'] ?? null;
-        if ($tenant !== null && !$tenant instanceof Record) {
+        if (
+            $tenant !== null
+            && (
+                !$tenant instanceof Record
+                || !is_int($tenant->id) && !(is_string($tenant->id) && ctype_digit($tenant->id))
+                || (int) $tenant->id < 1
+            )
+        ) {
             throw new InvalidArgumentException('tenant must be a host record.');
         }
         $slug = $this->slug((string) ($attributes['slug'] ?? $name));

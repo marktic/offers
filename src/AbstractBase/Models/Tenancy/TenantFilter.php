@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Marktic\Offers\AbstractBase\Models\Tenancy;
 
-use Nip\Database\Query\Select as SelectQuery;
 use Nip\Records\Filters\AbstractFilter;
 use Nip\Records\Record;
 

@@ -57,6 +57,20 @@ class UpdateOffer extends AbstractRedemptionAction
 
         return $this->transaction(function () use ($id, $attributes, $tenant): Offer {
             $current = $this->lockOffer($id, $tenant);
+            if ($tenant !== null && !isset($attributes['partner_id'])) {
+                $partners = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
+                $partnerExists = $this->database()->fetchOne(
+                    'SELECT id FROM ' . $partners . ' WHERE id = ? AND tenant = ? AND tenant_id = ?',
+                    [
+                        (int) $current['partner_id'],
+                        $tenant->getManager()->getMorphName(),
+                        $tenant->id,
+                    ],
+                );
+                if ($partnerExists === false) {
+                    throw new OfferNotFound('Offer partner not found.');
+                }
+            }
             $data = [];
             foreach (['name', 'description', 'summary', 'valid_from', 'valid_until', 'code', 'url', 'terms'] as $field) {
                 if (array_key_exists($field, $attributes)) {

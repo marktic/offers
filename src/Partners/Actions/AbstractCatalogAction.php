@@ -116,7 +116,11 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         $values = [];
         foreach ($filters as $field => $value) {
             if ($field === 'tenant') {
-                if (!$value instanceof Record) {
+                if (
+                    !$value instanceof Record
+                    || !is_int($value->id) && !(is_string($value->id) && ctype_digit($value->id))
+                    || (int) $value->id < 1
+                ) {
                     throw new InvalidArgumentException('tenant must be a host record.');
                 }
                 $conditions[] = 'tenant = ? AND tenant_id = ?';
