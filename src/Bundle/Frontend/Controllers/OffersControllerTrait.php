@@ -33,6 +33,8 @@ trait OffersControllerTrait
             ->where('status = ?', OfferStatus::Published->value)
             ->where('(valid_from IS NULL OR valid_from <= ?)', $now)
             ->where('(valid_until IS NULL OR valid_until >= ?)', $now)
+            ->where('(max_claims IS NULL OR claimed_count < max_claims)')
+            ->where('(redemption_limit IS NULL OR redeemed_count < redemption_limit)')
             ->orderBy('featured DESC, position ASC, name ASC')
             ->all();
 
@@ -73,7 +75,10 @@ trait OffersControllerTrait
             ->where('(valid_until IS NULL OR valid_until >= ?)', (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s'))
             ->all();
         $offer = $offers[0] ?? null;
-        if ($offer !== null && (!$offer->partner || !$offer->partner->isActive())) {
+        if (
+            $offer !== null
+            && (!$offer->partner || !$offer->partner->isActive() || !$offer->isAvailable())
+        ) {
             $offer = null;
         }
 

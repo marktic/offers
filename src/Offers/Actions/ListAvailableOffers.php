@@ -34,6 +34,8 @@ class ListAvailableOffers extends AbstractRedemptionAction
             'p.status = ?',
             '(o.valid_from IS NULL OR o.valid_from <= ?)',
             '(o.valid_until IS NULL OR o.valid_until >= ?)',
+            '(o.max_claims IS NULL OR o.claimed_count < o.max_claims)',
+            '(o.redemption_limit IS NULL OR o.redeemed_count < o.redemption_limit)',
         ];
         $parameters = ['active', $this->now(), $this->now()];
         foreach (['partner_id', 'category_id'] as $field) {
