@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Marktic\Offers\Partners\Models\Traits;
+
+use ByTIC\MediaLibrary\HasMedia\HasMediaTrait;
+
+trait PartnerTrait
+{
+    use HasMediaTrait;
+
+    public function registerMediaConversions(): void
+    {
+        $this->addMediaConversion('thumb')
+            ->width(400)
+            ->height(400)
+            ->performOnCollections('logos');
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === \Marktic\Offers\Partners\Types\PartnerStatus::Active->value;
+    }
+
+    public function getLogoUrl(): ?string
+    {
+        if ($this->hasLogo()) {
+            return $this->getLogo()->getFullUrl('thumb');
+        }
+
+        $metadata = $this->metadata;
+        if (is_string($metadata)) {
+            $metadata = json_decode($metadata, true);
+        }
+
+        return is_array($metadata) && is_string($metadata['logo'] ?? null)
+            ? $metadata['logo']
+            : null;
+    }
+}

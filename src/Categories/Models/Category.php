@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Marktic\Offers\Categories\Models;
 
 use Marktic\Offers\AbstractBase\Models\OffersRecord;
-use Marktic\Offers\Partners\Types\PartnerStatus;
+use Marktic\Offers\Categories\Models\Traits\CategoryTrait;
 
 /**
  * @property int $id
@@ -16,8 +16,5 @@ use Marktic\Offers\Partners\Types\PartnerStatus;
  */
 class Category extends OffersRecord
 {
-    public function isActive(): bool
-    {
-        return ($this->status ?? PartnerStatus::Active->value) === PartnerStatus::Active->value;
-    }
+    use CategoryTrait;
 }

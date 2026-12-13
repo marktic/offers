@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Marktic\Offers\Redemptions\Models;
 
 use Marktic\Offers\AbstractBase\Models\OffersRecord;
-use Marktic\Offers\Offers\Models\Offer;
+use Marktic\Offers\Redemptions\Models\Traits\RedemptionTrait;
 
 /**
  * @property int $id
@@ -21,4 +21,5 @@ use Marktic\Offers\Offers\Models\Offer;
  */
 class Redemption extends OffersRecord
 {
+    use RedemptionTrait;
 }
