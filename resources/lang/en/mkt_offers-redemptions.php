@@ -13,6 +13,7 @@ return [
     'mkt_offers-redemptions.labels.status.claimed' => 'Claimed',
     'mkt_offers-redemptions.labels.status.redeemed' => 'Redeemed',
     'mkt_offers-redemptions.labels.status.cancelled' => 'Cancelled',
+    'mkt_offers-redemptions.labels.status.expired' => 'Expired',
     'mkt_offers-redemptions.labels.claimed_at' => 'Claimed At',
     'mkt_offers-redemptions.labels.redeemed_at' => 'Redeemed At',
     'mkt_offers-redemptions.labels.cancelled_at' => 'Cancelled At',

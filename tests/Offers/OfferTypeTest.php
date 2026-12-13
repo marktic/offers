@@ -50,4 +50,32 @@ final class OfferTypeTest extends TestCase
 
         OfferType::register('unsafe type');
     }
+
+    public function testPublishedDiscountCodeRequiresCode(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        OfferType::validateAttributes(OfferType::DiscountCode, ['status' => 'published']);
+    }
+
+    public function testPublishedDiscountLinkRequiresAbsoluteUrl(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        OfferType::validateAttributes(OfferType::DiscountLink, ['status' => 'published']);
+    }
+
+    public function testCustomValidatorReceivesOfferAttributes(): void
+    {
+        OfferType::register('custom_benefit_test', 'Custom benefit', static function (array $attributes): void {
+            if (($attributes['required_value'] ?? null) !== 'present') {
+                throw new InvalidArgumentException('required_value is missing.');
+            }
+        });
+
+        OfferType::validateAttributes('custom_benefit_test', ['required_value' => 'present']);
+
+        $this->expectException(InvalidArgumentException::class);
+        OfferType::validateAttributes('custom_benefit_test', []);
+    }
 }
