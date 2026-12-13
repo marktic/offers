@@ -20,9 +20,6 @@ trait CategoriesControllerTrait
     {
         $this->getRequest()->setAttribute('tenant', $tenant);
         $this->doModelsListing();
-        $this->payload()->setView('index');
-
-        return $this->payload();
     }
 
     protected function newIndexQuery()
