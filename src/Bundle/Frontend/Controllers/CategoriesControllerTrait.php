@@ -24,23 +24,24 @@ trait CategoriesControllerTrait
 
     protected function newIndexQuery()
     {
-        return $this->getModelManager()->newQuery()
-            ->where('status = ?', 'active')
+        return $this->getModelManager()
+            ->paramsToQuery(['where' => [['status = ?', 'active']]])
             ->orderBy('position')
             ->orderBy('name');
     }
 
     public function show(string $slug, ?Record $tenant = null)
     {
-        $query = OffersModels::categories()->newQuery()
-            ->where('slug = ?', $slug)
-            ->where('status = ?', 'active');
-        if ($tenant !== null) {
-            $query->where('tenant = ?', $tenant->getManager()->getMorphName())
-                ->where('tenant_id = ?', $tenant->id);
-        }
-        $categories = $query->all();
-        $category = $categories[0] ?? null;
+        $this->getRequest()->setAttribute('tenant', $tenant);
+        $this->getRequestFilters();
+        $manager = OffersModels::categories();
+        $query = $manager->paramsToQuery([
+            'where' => [
+                ['slug = ?', $slug],
+                ['status = ?', 'active'],
+            ],
+        ]);
+        $category = $manager->findOneByQuery($manager->filter($query));
         $filters = ['category_id' => (int) ($category->id ?? 0)];
         if ($tenant !== null) {
             $filters['tenant'] = $tenant;

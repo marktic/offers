@@ -24,22 +24,23 @@ trait PartnersControllerTrait
 
     protected function newIndexQuery()
     {
-        return $this->getModelManager()->newQuery()
-            ->where('status = ?', 'active')
+        return $this->getModelManager()
+            ->paramsToQuery(['where' => [['status = ?', 'active']]])
             ->orderBy('name');
     }
 
     public function show(string $slug, ?Record $tenant = null)
     {
-        $query = OffersModels::partners()->newQuery()
-            ->where('slug = ?', $slug)
-            ->where('status = ?', 'active');
-        if ($tenant !== null) {
-            $query->where('tenant = ?', $tenant->getManager()->getMorphName())
-                ->where('tenant_id = ?', $tenant->id);
-        }
-        $partners = $query->all();
-        $partner = $partners[0] ?? null;
+        $this->getRequest()->setAttribute('tenant', $tenant);
+        $this->getRequestFilters();
+        $manager = OffersModels::partners();
+        $query = $manager->paramsToQuery([
+            'where' => [
+                ['slug = ?', $slug],
+                ['status = ?', 'active'],
+            ],
+        ]);
+        $partner = $manager->findOneByQuery($manager->filter($query));
         $filters = ['partner_id' => (int) ($partner->id ?? 0)];
         if ($tenant !== null) {
             $filters['tenant'] = $tenant;
