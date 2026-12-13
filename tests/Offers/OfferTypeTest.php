@@ -62,7 +62,10 @@ final class OfferTypeTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        OfferType::validateAttributes(OfferType::DiscountLink, ['status' => 'published']);
+        OfferType::validateAttributes(OfferType::DiscountLink, [
+            'status' => 'published',
+            'url' => 'ftp://example.test/discount',
+        ]);
     }
 
     public function testCustomValidatorReceivesOfferAttributes(): void

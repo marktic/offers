@@ -112,11 +112,15 @@ class UpdateOffer extends AbstractRedemptionAction
                 }
                 $data['currency'] = $currency;
             }
-            if (array_key_exists('url', $attributes)
-                && $attributes['url'] !== null
-                && filter_var($attributes['url'], FILTER_VALIDATE_URL) === false
-            ) {
-                throw new InvalidArgumentException('url must be a valid absolute URL.');
+            if (array_key_exists('url', $attributes) && $attributes['url'] !== null) {
+                $scheme = is_string($attributes['url']) ? parse_url($attributes['url'], PHP_URL_SCHEME) : null;
+                if (
+                    !is_string($attributes['url'])
+                    || filter_var($attributes['url'], FILTER_VALIDATE_URL) === false
+                    || !in_array(strtolower((string) $scheme), ['http', 'https'], true)
+                ) {
+                    throw new InvalidArgumentException('url must be an HTTP or HTTPS URL.');
+                }
             }
             if (array_key_exists('featured', $attributes)) {
                 $featured = filter_var($attributes['featured'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);

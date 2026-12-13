@@ -114,8 +114,16 @@ final class OfferType
             if ($type === self::DiscountCode && trim((string) ($attributes['code'] ?? '')) === '') {
                 throw new InvalidArgumentException('Published discount-code offers require a code.');
             }
-            if ($type === self::DiscountLink && trim((string) ($attributes['url'] ?? '')) === '') {
-                throw new InvalidArgumentException('Published discount-link offers require a URL.');
+            if ($type === self::DiscountLink) {
+                $url = $attributes['url'] ?? '';
+                $scheme = is_string($url) ? parse_url($url, PHP_URL_SCHEME) : null;
+                if (
+                    !is_string($url)
+                    || filter_var($url, FILTER_VALIDATE_URL) === false
+                    || !in_array(strtolower((string) $scheme), ['http', 'https'], true)
+                ) {
+                    throw new InvalidArgumentException('Published discount-link offers require an HTTP or HTTPS URL.');
+                }
             }
             if (
                 in_array($type, [self::FreeProduct, self::FreeService], true)

@@ -181,13 +181,13 @@ status totals. Treat returned codes and claim tokens as sensitive.
 ## Bundles and host integration
 
 The package includes shared/Base form and controller helpers, Admin catalog
-forms/views, and a frontend offer listing. The host application supplies route
+forms/views, and frontend traits/views for offers, partners, categories, offer
+details and subject-scoped benefit history. The host application supplies route
 registration, concrete controller classes, authentication/authorization,
-current-subject resolution, CSRF handling, and any application-specific
-directory/detail pages. Restrict admin views and the redemption actions to
-authorized callers; package actions are not a substitute for host access
-control. The frontend listing uses the host's template/view environment and
-translation service.
+current-subject and eligibility-policy bindings, and CSRF handling. Restrict
+admin views and redemption actions to authorized callers; package actions are
+not a substitute for host access control. The views use the host's
+template/view environment and translation service.
 
 ## Tests
 

@@ -93,10 +93,15 @@ class CreateOffer extends AbstractRedemptionAction
         if ($currency !== null && !preg_match('/\A[A-Z]{3}\z/', (string) $currency)) {
             throw new InvalidArgumentException('currency must be a three-letter uppercase ISO code.');
         }
-        if (($attributes['url'] ?? null) !== null
-            && filter_var($attributes['url'], FILTER_VALIDATE_URL) === false
-        ) {
-            throw new InvalidArgumentException('url must be a valid absolute URL.');
+        if (($attributes['url'] ?? null) !== null) {
+            $scheme = is_string($attributes['url']) ? parse_url($attributes['url'], PHP_URL_SCHEME) : null;
+            if (
+                !is_string($attributes['url'])
+                || filter_var($attributes['url'], FILTER_VALIDATE_URL) === false
+                || !in_array(strtolower((string) $scheme), ['http', 'https'], true)
+            ) {
+                throw new InvalidArgumentException('url must be an HTTP or HTTPS URL.');
+            }
         }
         $featured = filter_var($attributes['featured'] ?? false, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
         if ($featured === null) {
