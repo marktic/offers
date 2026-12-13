@@ -9,4 +9,5 @@ enum RedemptionStatus: string
     case Claimed = 'claimed';
     case Redeemed = 'redeemed';
     case Cancelled = 'cancelled';
+    case Expired = 'expired';
 }

@@ -159,10 +159,10 @@ abstract class AbstractRedemptionAction extends Action
         }
 
         $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
-        if ($offer['starts_at'] !== null && new \DateTimeImmutable($offer['starts_at'], new \DateTimeZone('UTC')) > $now) {
+        if ($offer['valid_from'] !== null && new \DateTimeImmutable($offer['valid_from'], new \DateTimeZone('UTC')) > $now) {
             throw new \Marktic\Offers\Redemptions\Exceptions\OfferUnavailable('Offer is not available yet.');
         }
-        if ($offer['ends_at'] !== null && new \DateTimeImmutable($offer['ends_at'], new \DateTimeZone('UTC')) < $now) {
+        if ($offer['valid_until'] !== null && new \DateTimeImmutable($offer['valid_until'], new \DateTimeZone('UTC')) < $now) {
             throw new \Marktic\Offers\Redemptions\Exceptions\OfferUnavailable('Offer has expired.');
         }
     }

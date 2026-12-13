@@ -22,6 +22,14 @@ class Partner extends OffersRecord implements HasMedia
 {
     use HasMediaTrait;
 
+    public function registerMediaConversions(): void
+    {
+        $this->addMediaConversion('thumb')
+            ->width(400)
+            ->height(400)
+            ->performOnCollections('logos');
+    }
+
     public function isActive(): bool
     {
         return $this->status === PartnerStatus::Active->value;
@@ -29,6 +37,17 @@ class Partner extends OffersRecord implements HasMedia
 
     public function getLogoUrl(): ?string
     {
-        return $this->hasLogo() ? $this->getLogo()->getFullUrl() : null;
+        if ($this->hasLogo()) {
+            return $this->getLogo()->getFullUrl();
+        }
+
+        $metadata = $this->metadata;
+        if (is_string($metadata)) {
+            $metadata = json_decode($metadata, true);
+        }
+
+        return is_array($metadata) && is_string($metadata['logo'] ?? null)
+            ? $metadata['logo']
+            : null;
     }
 }

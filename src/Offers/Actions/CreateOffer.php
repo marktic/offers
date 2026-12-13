@@ -23,14 +23,24 @@ class CreateOffer extends AbstractRedemptionAction
         $allowed = [
             'partner_id',
             'name',
+            'slug',
             'description',
+            'summary',
             'type',
             'status',
-            'starts_at',
-            'ends_at',
+            'code',
+            'url',
+            'discount_type',
+            'discount_value',
+            'currency',
+            'terms',
+            'valid_from',
+            'valid_until',
             'max_claims',
-            'max_redemptions',
+            'redemption_limit',
             'redemption_limit_per_user',
+            'featured',
+            'position',
             'eligibility',
             'metadata',
             'category_ids',
@@ -46,7 +56,7 @@ class CreateOffer extends AbstractRedemptionAction
             throw new InvalidArgumentException('A valid partner_id and offer name are required.');
         }
 
-        $type = OfferType::assertSupported((string) ($attributes['type'] ?? OfferType::Discount));
+        $type = OfferType::assertSupported((string) ($attributes['type'] ?? OfferType::DiscountCode));
         $status = OfferStatus::from((string) ($attributes['status'] ?? OfferStatus::Draft->value));
         $eligibility = $attributes['eligibility'] ?? [];
         $metadata = $attributes['metadata'] ?? [];
@@ -55,7 +65,7 @@ class CreateOffer extends AbstractRedemptionAction
         }
 
         $maxClaims = $this->optionalLimit($attributes['max_claims'] ?? null, 'max_claims');
-        $maxRedemptions = $this->optionalLimit($attributes['max_redemptions'] ?? null, 'max_redemptions');
+        $redemptionLimit = $this->optionalLimit($attributes['redemption_limit'] ?? null, 'redemption_limit');
         $perUserLimit = $this->optionalLimit(
             $attributes['redemption_limit_per_user'] ?? null,
             'redemption_limit_per_user',
@@ -63,12 +73,38 @@ class CreateOffer extends AbstractRedemptionAction
         if ($perUserLimit === 0) {
             throw new InvalidArgumentException('redemption_limit_per_user must be positive or null.');
         }
-        $startsAt = $this->formatDate($attributes['starts_at'] ?? null);
-        $endsAt = $this->formatDate($attributes['ends_at'] ?? null);
-        if ($startsAt !== null && $endsAt !== null && $startsAt >= $endsAt) {
-            throw new InvalidArgumentException('ends_at must be later than starts_at.');
+        $validFrom = $this->formatDate($attributes['valid_from'] ?? null);
+        $validUntil = $this->formatDate($attributes['valid_until'] ?? null);
+        if ($validFrom !== null && $validUntil !== null && $validFrom >= $validUntil) {
+            throw new InvalidArgumentException('valid_until must be later than valid_from.');
         }
         $categoryIds = $this->categoryIds($attributes['category_ids'] ?? []);
+        $slug = $this->slug((string) ($attributes['slug'] ?? $name));
+        $discountType = $attributes['discount_type'] ?? null;
+        if ($discountType !== null && !in_array($discountType, ['percentage', 'fixed'], true)) {
+            throw new InvalidArgumentException('discount_type must be percentage or fixed.');
+        }
+        $discountValue = $attributes['discount_value'] ?? null;
+        if ($discountValue !== null && (!is_numeric($discountValue) || (float) $discountValue < 0)) {
+            throw new InvalidArgumentException('discount_value must be a non-negative number.');
+        }
+        $currency = $attributes['currency'] ?? null;
+        if ($currency !== null && !preg_match('/\A[A-Z]{3}\z/', (string) $currency)) {
+            throw new InvalidArgumentException('currency must be a three-letter uppercase ISO code.');
+        }
+        if (($attributes['url'] ?? null) !== null
+            && filter_var($attributes['url'], FILTER_VALIDATE_URL) === false
+        ) {
+            throw new InvalidArgumentException('url must be a valid absolute URL.');
+        }
+        $featured = filter_var($attributes['featured'] ?? false, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        if ($featured === null) {
+            throw new InvalidArgumentException('featured must be a boolean value.');
+        }
+        $position = filter_var($attributes['position'] ?? 0, FILTER_VALIDATE_INT);
+        if ($position === false) {
+            throw new InvalidArgumentException('position must be an integer.');
+        }
 
         return $this->transaction(function () use (
             $partnerId,
@@ -79,11 +115,17 @@ class CreateOffer extends AbstractRedemptionAction
             $eligibility,
             $metadata,
             $maxClaims,
-            $maxRedemptions,
+            $redemptionLimit,
             $perUserLimit,
-            $startsAt,
-            $endsAt,
+            $validFrom,
+            $validUntil,
             $categoryIds,
+            $slug,
+            $discountType,
+            $discountValue,
+            $currency,
+            $featured,
+            $position,
         ): Offer {
             $partnersTable = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
             $partner = $this->database()->fetchOne(
@@ -99,16 +141,26 @@ class CreateOffer extends AbstractRedemptionAction
                 'uuid' => $this->uuid(),
                 'partner_id' => $partnerId,
                 'name' => $name,
+                'slug' => $slug,
                 'description' => $attributes['description'] ?? null,
+                'summary' => $attributes['summary'] ?? null,
                 'type' => $type,
                 'status' => $status->value,
-                'starts_at' => $startsAt,
-                'ends_at' => $endsAt,
+                'code' => $attributes['code'] ?? null,
+                'url' => $attributes['url'] ?? null,
+                'discount_type' => $discountType,
+                'discount_value' => $discountValue,
+                'currency' => $currency,
+                'terms' => $attributes['terms'] ?? null,
+                'valid_from' => $validFrom,
+                'valid_until' => $validUntil,
                 'max_claims' => $maxClaims,
-                'max_redemptions' => $maxRedemptions,
+                'redemption_limit' => $redemptionLimit,
                 'redemption_limit_per_user' => $perUserLimit,
                 'claimed_count' => 0,
                 'redeemed_count' => 0,
+                'featured' => (int) $featured,
+                'position' => $position,
                 'eligibility' => json_encode($eligibility, JSON_THROW_ON_ERROR),
                 'metadata' => json_encode($metadata, JSON_THROW_ON_ERROR),
                 'created_at' => $now,
@@ -182,6 +234,18 @@ class CreateOffer extends AbstractRedemptionAction
         }
 
         return array_values($ids);
+    }
+
+    private function slug(string $value): string
+    {
+        $slug = strtolower(trim($value));
+        $slug = preg_replace('/[^a-z0-9]+/', '-', $slug) ?? '';
+        $slug = trim($slug, '-');
+        if ($slug === '' || strlen($slug) > 255) {
+            throw new InvalidArgumentException('Offer slug must contain 1 to 255 URL-safe characters.');
+        }
+
+        return $slug;
     }
 
     private function now(): string

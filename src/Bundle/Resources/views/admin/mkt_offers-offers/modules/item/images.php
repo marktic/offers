@@ -12,3 +12,8 @@ MediaModule::initAssets();
     'item' => $item,
     'uploadUrl' => $item->compileURL('AsyncUploadGallery'),
 ]); ?>
+
+<?= MediaModule::loadView('/admin/panels/covers-gallery', [
+    'item' => $item,
+    'uploadUrl' => $item->compileURL('AsyncUploadGallery'),
+]); ?>

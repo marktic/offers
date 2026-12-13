@@ -28,9 +28,10 @@ trait OffersControllerTrait
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
         $offers = OffersModels::offers()->newQuery()
             ->where('status = ?', OfferStatus::Published->value)
-            ->where('(starts_at IS NULL OR starts_at <= ?)', $now)
-            ->where('(ends_at IS NULL OR ends_at >= ?)', $now)
-            ->orderBy('name')
+            ->where('(valid_from IS NULL OR valid_from <= ?)', $now)
+            ->where('(valid_until IS NULL OR valid_until >= ?)', $now)
+            ->orderBy('featured DESC')
+            ->orderBy('position')
             ->all();
 
         $items = [];

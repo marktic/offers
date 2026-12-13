@@ -23,11 +23,21 @@ class DetailsForm extends FormModel
         $this->addSelect('partner_id', $this->getModelLabel('partner_id'), true, $this->partnerOptions());
         $this->addSelect('type', $this->getModelLabel('type'), true, $this->offerTypeOptions());
         $this->addSelect('status', $this->getModelLabel('status'), true, $this->enumOptions(OfferStatus::cases(), 'status'));
-        $this->addInput('starts_at', $this->getModelLabel('starts_at'));
-        $this->addInput('ends_at', $this->getModelLabel('ends_at'));
+        $this->addInput('slug', $this->getModelLabel('slug'));
+        $this->addInput('summary', $this->getModelLabel('summary'));
+        $this->addInput('code', $this->getModelLabel('code'));
+        $this->addInput('url', $this->getModelLabel('url'));
+        $this->addInput('discount_type', $this->getModelLabel('discount_type'));
+        $this->addInput('discount_value', $this->getModelLabel('discount_value'));
+        $this->addInput('currency', $this->getModelLabel('currency'));
+        $this->addInput('terms', $this->getModelLabel('terms'));
+        $this->addInput('valid_from', $this->getModelLabel('valid_from'));
+        $this->addInput('valid_until', $this->getModelLabel('valid_until'));
         $this->addInput('max_claims', $this->getModelLabel('max_claims'));
-        $this->addInput('max_redemptions', $this->getModelLabel('max_redemptions'));
+        $this->addInput('redemption_limit', $this->getModelLabel('redemption_limit'));
         $this->addInput('redemption_limit_per_user', $this->getModelLabel('redemption_limit_per_user'));
+        $this->addInput('featured', $this->getModelLabel('featured'));
+        $this->addInput('position', $this->getModelLabel('position'));
         $this->add('eligibility', $this->getModelLabel('eligibility'), 'textarea', true);
         $this->getElement('eligibility')->setValue('{}');
 
@@ -54,7 +64,7 @@ class DetailsForm extends FormModel
     {
         $options = [];
         foreach (OfferType::all() as $type) {
-            $options[$type] = $this->getModelLabel('type.' . $type);
+            $options[$type] = OfferType::label($type);
         }
 
         return $options;

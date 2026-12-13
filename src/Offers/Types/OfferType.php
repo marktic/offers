@@ -8,34 +8,65 @@ use InvalidArgumentException;
 
 final class OfferType
 {
-    public const Discount = 'discount';
-    public const Access = 'access';
-    public const Custom = 'custom';
+    public const DiscountCode = 'discount_code';
+    public const DiscountLink = 'discount_link';
+    public const Voucher = 'voucher';
+    public const FreeProduct = 'free_product';
+    public const FreeService = 'free_service';
+    public const SpecialPrice = 'special_price';
+    public const MembershipCard = 'membership_card';
+    public const ExclusiveAccess = 'exclusive_access';
 
     private const BUILT_INS = [
-        self::Discount,
-        self::Access,
-        self::Custom,
+        self::DiscountCode => 'Discount code',
+        self::DiscountLink => 'Discount link',
+        self::Voucher => 'Voucher',
+        self::FreeProduct => 'Free product',
+        self::FreeService => 'Free service',
+        self::SpecialPrice => 'Special price',
+        self::MembershipCard => 'Membership card',
+        self::ExclusiveAccess => 'Exclusive access',
     ];
 
-    /** @var array<string, true> */
+    /** @var array<string, string> */
     private static array $registered = [];
 
-    public static function register(string $type): void
+    public static function register(string $type, ?string $label = null): void
     {
         self::validate($type);
-        self::$registered[$type] = true;
+        if (isset(self::BUILT_INS[$type])) {
+            throw new InvalidArgumentException('Built-in offer types cannot be overridden.');
+        }
+
+        self::$registered[$type] = $label ?? $type;
     }
 
     public static function isSupported(string $type): bool
     {
-        return in_array($type, self::BUILT_INS, true) || isset(self::$registered[$type]);
+        return isset(self::BUILT_INS[$type]) || isset(self::$registered[$type]);
     }
 
-    /** @return list<string> */
+    /** @return array<string, string> */
     public static function all(): array
     {
-        return array_values(array_unique([...self::BUILT_INS, ...array_keys(self::$registered)]));
+        return self::BUILT_INS + self::$registered;
+    }
+
+    public static function label(string $type): string
+    {
+        self::assertSupported($type);
+        $key = 'mkt_offers-offers.labels.type.' . $type;
+        if (function_exists('translator')) {
+            try {
+                $label = \translator()->trans($key);
+                if (is_string($label) && $label !== $key) {
+                    return $label;
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        return self::$registered[$type] ?? self::BUILT_INS[$type];
     }
 
     public static function assertSupported(string $type): string

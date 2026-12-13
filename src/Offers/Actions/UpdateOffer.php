@@ -27,14 +27,24 @@ class UpdateOffer extends AbstractRedemptionAction
         $allowed = [
             'partner_id',
             'name',
+            'slug',
             'description',
+            'summary',
             'type',
             'status',
-            'starts_at',
-            'ends_at',
+            'code',
+            'url',
+            'discount_type',
+            'discount_value',
+            'currency',
+            'terms',
+            'valid_from',
+            'valid_until',
             'max_claims',
-            'max_redemptions',
+            'redemption_limit',
             'redemption_limit_per_user',
+            'featured',
+            'position',
             'eligibility',
             'metadata',
             'category_ids',
@@ -47,12 +57,16 @@ class UpdateOffer extends AbstractRedemptionAction
         return $this->transaction(function () use ($id, $attributes): Offer {
             $current = $this->lockOffer($id);
             $data = [];
-            foreach (['name', 'description', 'starts_at', 'ends_at'] as $field) {
+            foreach (['name', 'description', 'summary', 'valid_from', 'valid_until', 'code', 'url', 'terms'] as $field) {
                 if (array_key_exists($field, $attributes)) {
-                    $data[$field] = $field === 'starts_at' || $field === 'ends_at'
+                    $data[$field] = $field === 'valid_from' || $field === 'valid_until'
                         ? $this->formatDate($attributes[$field])
                         : $attributes[$field];
                 }
+            }
+
+            if (array_key_exists('slug', $attributes) || array_key_exists('name', $attributes)) {
+                $data['slug'] = $this->slug((string) ($attributes['slug'] ?? $attributes['name']));
             }
 
             if (isset($attributes['partner_id'])) {
@@ -73,7 +87,48 @@ class UpdateOffer extends AbstractRedemptionAction
             if (isset($attributes['status'])) {
                 $data['status'] = OfferStatus::from((string) $attributes['status'])->value;
             }
-            foreach (['max_claims', 'max_redemptions', 'redemption_limit_per_user'] as $field) {
+            if (array_key_exists('discount_type', $attributes)) {
+                $discountType = $attributes['discount_type'];
+                if ($discountType !== null && !in_array($discountType, ['percentage', 'fixed'], true)) {
+                    throw new InvalidArgumentException('discount_type must be percentage or fixed.');
+                }
+                $data['discount_type'] = $discountType;
+            }
+            if (array_key_exists('discount_value', $attributes)) {
+                $discountValue = $attributes['discount_value'];
+                if ($discountValue !== null && (!is_numeric($discountValue) || (float) $discountValue < 0)) {
+                    throw new InvalidArgumentException('discount_value must be a non-negative number.');
+                }
+                $data['discount_value'] = $discountValue;
+            }
+            if (array_key_exists('currency', $attributes)) {
+                $currency = $attributes['currency'];
+                if ($currency !== null && !preg_match('/\A[A-Z]{3}\z/', (string) $currency)) {
+                    throw new InvalidArgumentException('currency must be a three-letter uppercase ISO code.');
+                }
+                $data['currency'] = $currency;
+            }
+            if (array_key_exists('url', $attributes)
+                && $attributes['url'] !== null
+                && filter_var($attributes['url'], FILTER_VALIDATE_URL) === false
+            ) {
+                throw new InvalidArgumentException('url must be a valid absolute URL.');
+            }
+            if (array_key_exists('featured', $attributes)) {
+                $featured = filter_var($attributes['featured'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+                if ($featured === null) {
+                    throw new InvalidArgumentException('featured must be a boolean value.');
+                }
+                $data['featured'] = (int) $featured;
+            }
+            if (array_key_exists('position', $attributes)) {
+                $position = filter_var($attributes['position'], FILTER_VALIDATE_INT);
+                if ($position === false) {
+                    throw new InvalidArgumentException('position must be an integer.');
+                }
+                $data['position'] = $position;
+            }
+            foreach (['max_claims', 'redemption_limit', 'redemption_limit_per_user'] as $field) {
                 if (array_key_exists($field, $attributes)) {
                     $data[$field] = $this->optionalLimit($attributes[$field], $field);
                     if ($data[$field] === 0 && $field === 'redemption_limit_per_user') {
@@ -90,10 +145,10 @@ class UpdateOffer extends AbstractRedemptionAction
                 }
             }
 
-            $start = $data['starts_at'] ?? $current['starts_at'];
-            $end = $data['ends_at'] ?? $current['ends_at'];
+            $start = $data['valid_from'] ?? $current['valid_from'];
+            $end = $data['valid_until'] ?? $current['valid_until'];
             if ($start !== null && $end !== null && $start >= $end) {
-                throw new InvalidArgumentException('ends_at must be later than starts_at.');
+                throw new InvalidArgumentException('valid_until must be later than valid_from.');
             }
             if (
                 isset($data['max_claims'])
@@ -103,11 +158,11 @@ class UpdateOffer extends AbstractRedemptionAction
                 throw new RedemptionStateException('max_claims cannot be lower than claims already recorded.');
             }
             if (
-                isset($data['max_redemptions'])
-                && $data['max_redemptions'] !== null
-                && $data['max_redemptions'] < (int) $current['redeemed_count']
+                isset($data['redemption_limit'])
+                && $data['redemption_limit'] !== null
+                && $data['redemption_limit'] < (int) $current['redeemed_count']
             ) {
-                throw new RedemptionStateException('max_redemptions cannot be lower than redemptions already recorded.');
+                throw new RedemptionStateException('redemption_limit cannot be lower than redemptions already recorded.');
             }
 
             if (array_key_exists('name', $data)) {
@@ -190,5 +245,17 @@ class UpdateOffer extends AbstractRedemptionAction
         }
 
         return array_values($ids);
+    }
+
+    private function slug(string $value): string
+    {
+        $slug = strtolower(trim($value));
+        $slug = preg_replace('/[^a-z0-9]+/', '-', $slug) ?? '';
+        $slug = trim($slug, '-');
+        if ($slug === '' || strlen($slug) > 255) {
+            throw new InvalidArgumentException('Offer slug must contain 1 to 255 URL-safe characters.');
+        }
+
+        return $slug;
     }
 }

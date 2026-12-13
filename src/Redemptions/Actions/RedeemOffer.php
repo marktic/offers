@@ -35,12 +35,32 @@ class RedeemOffer extends AbstractRedemptionAction
             ) {
                 throw new \Marktic\Offers\Redemptions\Exceptions\RedemptionNotFound('Redemption not found.');
             }
+            if (
+                $redemption['status'] === RedemptionStatus::Claimed->value
+                && $redemption['expires_at'] !== null
+                && new \DateTimeImmutable($redemption['expires_at'], new \DateTimeZone('UTC'))
+                    < new \DateTimeImmutable('now', new \DateTimeZone('UTC'))
+            ) {
+                $now = $this->now();
+                $redemptionsTable = $this->table(
+                    OffersModels::REDEMPTIONS,
+                    \Marktic\Offers\Redemptions\Models\Redemptions::TABLE,
+                );
+                $this->database()->execute(
+                    'UPDATE ' . $redemptionsTable . ' SET status = ?, updated_at = ? WHERE id = ?',
+                    [RedemptionStatus::Expired->value, $now, $reference['id']],
+                );
+                $redemption['status'] = RedemptionStatus::Expired->value;
+                $redemption['updated_at'] = $now;
+
+                return $this->hydrateRedemption($redemption);
+            }
             if ($redemption['status'] !== RedemptionStatus::Claimed->value) {
                 throw new RedemptionStateException('Only a claimed redemption can be redeemed.');
             }
             if (
-                $offer['max_redemptions'] !== null
-                && (int) $offer['redeemed_count'] >= (int) $offer['max_redemptions']
+                $offer['redemption_limit'] !== null
+                && (int) $offer['redeemed_count'] >= (int) $offer['redemption_limit']
             ) {
                 throw new \Marktic\Offers\Redemptions\Exceptions\RedemptionLimitReached(
                     'Offer redemption limit has been reached.',

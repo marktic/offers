@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marktic\Offers\Redemptions\Actions;
 
 use Marktic\Offers\Offers\Models\Offer;
+use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\Offers\Types\RedemptionStatus;
 use Marktic\Offers\Redemptions\Eligibility\DenyAllEligibilityPolicy;
 use Marktic\Offers\Redemptions\Eligibility\EligibilityPolicyInterface;
@@ -59,6 +60,14 @@ class ClaimOffer extends AbstractRedemptionAction
             ) {
                 throw new ClaimLimitReached('Offer claim limit has been reached.');
             }
+            if (
+                $offer['redemption_limit'] !== null
+                && (int) $offer['redeemed_count'] >= (int) $offer['redemption_limit']
+            ) {
+                throw new \Marktic\Offers\Redemptions\Exceptions\RedemptionLimitReached(
+                    'Offer redemption limit has been reached.',
+                );
+            }
 
             $redemptionsTable = $this->table(
                 OffersModels::REDEMPTIONS,
@@ -79,15 +88,22 @@ class ClaimOffer extends AbstractRedemptionAction
 
             $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
             $token = bin2hex(random_bytes(32));
+            $assignedCode = match ($offer['type']) {
+                OfferType::DiscountCode => $offer['code'],
+                OfferType::Voucher => strtoupper(bin2hex(random_bytes(12))),
+                default => null,
+            };
             $redemptionData = [
                 'uuid' => $this->uuid(),
                 'offer_id' => $offerId,
                 'subject_type' => $subjectType,
                 'subject_id' => $subjectId,
                 'token_hash' => hash('sha256', $token),
+                'code' => $assignedCode,
                 'status' => RedemptionStatus::Claimed->value,
                 'claimed_at' => $now,
                 'redeemed_at' => null,
+                'expires_at' => $offer['valid_until'],
                 'cancelled_at' => null,
                 'metadata' => null,
                 'created_at' => $now,
