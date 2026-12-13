@@ -21,8 +21,4 @@ use Marktic\Offers\Offers\Models\Offer;
  */
 class Redemption extends OffersRecord
 {
-    public function getTokenHash(): ?string
-    {
-        return isset($this->token_hash) ? (string) $this->token_hash : null;
-    }
 }

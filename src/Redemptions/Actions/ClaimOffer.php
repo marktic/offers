@@ -122,6 +122,7 @@ class ClaimOffer extends AbstractRedemptionAction
             );
 
             $redemptionData['id'] = $redemptionId;
+            unset($redemptionData['token_hash']);
 
             return new ClaimReceipt(new \Marktic\Offers\Redemptions\Models\Redemption($redemptionData), $token);
         });

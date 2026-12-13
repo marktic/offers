@@ -174,6 +174,8 @@ abstract class AbstractRedemptionAction extends Action
 
     protected function hydrateRedemption(array $redemption): \Marktic\Offers\Redemptions\Models\Redemption
     {
+        unset($redemption['token_hash']);
+
         return new \Marktic\Offers\Redemptions\Models\Redemption($redemption);
     }
 

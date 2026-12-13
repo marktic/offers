@@ -24,9 +24,6 @@ class RedeemOffer extends AbstractRedemptionAction
 
         return $this->transaction(function () use ($reference, $tokenHash, $subjectType, $subjectId) {
             $offer = $this->lockOffer($reference['offer_id']);
-            $this->lockPartner((int) $offer['partner_id']);
-            $this->assertOfferAvailable($offer);
-
             $redemption = $this->lockRedemption($reference['offer_id'], $reference['id']);
             $this->assertTokenMatches($redemption, $tokenHash);
             if (
@@ -52,9 +49,19 @@ class RedeemOffer extends AbstractRedemptionAction
                 );
                 $redemption['status'] = RedemptionStatus::Expired->value;
                 $redemption['updated_at'] = $now;
+                if ((int) $offer['claimed_count'] < 1) {
+                    throw new RedemptionStateException('Offer claim counter is inconsistent.');
+                }
+                $offersTable = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
+                $this->database()->execute(
+                    'UPDATE ' . $offersTable . ' SET claimed_count = claimed_count - 1, updated_at = ? WHERE id = ?',
+                    [$now, $reference['offer_id']],
+                );
 
                 return $this->hydrateRedemption($redemption);
             }
+            $this->lockPartner((int) $offer['partner_id']);
+            $this->assertOfferAvailable($offer);
             if ($redemption['status'] !== RedemptionStatus::Claimed->value) {
                 throw new RedemptionStateException('Only a claimed redemption can be redeemed.');
             }
