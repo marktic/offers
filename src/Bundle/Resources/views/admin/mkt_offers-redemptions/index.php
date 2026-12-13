@@ -1,5 +1,7 @@
 <?php
 
+use Marktic\Offers\Utility\OffersModels;
+
 /** @var list<\Marktic\Offers\Redemptions\Models\Redemption> $items */
 $escape = static fn (mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 ?>
@@ -10,7 +12,7 @@ $escape = static fn (mixed $value): string => htmlspecialchars((string) $value, 
     <table class="table">
         <thead>
         <tr>
-            <th><?= $escape(translator()->trans('mkt_offers-redemptions.labels.offer_id')); ?></th>
+            <th><?= $escape(OffersModels::redemptions()->getLabel('offer_id')); ?></th>
             <th><?= $escape(translator()->trans('mkt_offers-redemptions.labels.subject_id')); ?></th>
             <th><?= $escape(translator()->trans('mkt_offers-redemptions.labels.status')); ?></th>
             <th><?= $escape(translator()->trans('mkt_offers-redemptions.labels.claimed_at')); ?></th>

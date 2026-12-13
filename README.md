@@ -40,6 +40,31 @@ URLs before enabling uploads. The package stores offer covers and gallery
 images in MediaLibrary's `covers` and `images` collections, and partner logos
 in `logos`.
 
+## Host-specific records and repositories
+
+The package's model and repository classes use public traits containing their
+behavior. To customize a record, define a host class extending
+`OffersRecord` and use the matching model trait. To customize its repository,
+extend `OffersRepository` and use the matching repository trait. For example:
+
+```php
+namespace App\Offers\Models;
+
+use Marktic\Offers\AbstractBase\Models\OffersRecord;
+use Marktic\Offers\Offers\Models\Traits\OfferTrait;
+
+class Offer extends OffersRecord
+{
+    use OfferTrait;
+}
+```
+
+Define the corresponding repository with `OffersTrait` and map it in
+`config/mkt_offers.php` under `OffersModels::OFFERS`. Apply the same pattern to
+`Category`/`Categories`, `Partner`/`Partners`, and `Redemption`/`Redemptions`.
+Repository relations resolve the configured repositories, so map all
+customized repositories when customizing related model classes.
+
 Administrative routes and media upload endpoints must be protected by the
 host's authentication, authorization and request-forgery protections. Resolve
 the redemption subject on the server, and check eligibility before disclosing
