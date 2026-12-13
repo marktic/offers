@@ -32,7 +32,6 @@ trait PartnersControllerTrait
     public function show(string $slug, ?Record $tenant = null)
     {
         $this->getRequest()->setAttribute('tenant', $tenant);
-        $this->getRequestFilters();
         $manager = OffersModels::partners();
         $query = $manager->paramsToQuery([
             'where' => [
@@ -40,7 +39,7 @@ trait PartnersControllerTrait
                 ['status = ?', 'active'],
             ],
         ]);
-        $partner = $manager->findOneByQuery($manager->filter($query));
+        $partner = $manager->findOneByQuery($this->filterQueryForRequest($manager, $query));
         $filters = ['partner_id' => (int) ($partner->id ?? 0)];
         if ($tenant !== null) {
             $filters['tenant'] = $tenant;

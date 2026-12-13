@@ -6,6 +6,7 @@ namespace Marktic\Offers\Bundle\Frontend\Controllers;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Marktic\Offers\Offers\Models\Offer;
 use Marktic\Offers\Redemptions\Actions\ListRedemptions;
 use Marktic\Offers\Redemptions\Eligibility\RedemptionSubjectInterface;
 use Marktic\Offers\Offers\Types\OfferStatus;
@@ -47,8 +48,11 @@ trait OffersControllerTrait
                 ['(redemption_limit IS NULL OR redeemed_count < redemption_limit)'],
                 [
                     'EXISTS (SELECT 1 FROM ' . $partnersTable . ' partner WHERE partner.id = '
-                    . $offersTable . '.partner_id AND partner.status = ? AND partner.tenant = '
-                    . $offersTable . '.tenant AND partner.tenant_id = ' . $offersTable . '.tenant_id)',
+                    . $offersTable . '.partner_id AND partner.status = ? AND (('
+                    . 'partner.tenant = ' . $offersTable . '.tenant AND partner.tenant_id = '
+                    . $offersTable . '.tenant_id) OR (partner.tenant IS NULL AND '
+                    . $offersTable . '.tenant IS NULL AND partner.tenant_id IS NULL AND '
+                    . $offersTable . '.tenant_id IS NULL)))',
                     'active',
                 ],
             ],
@@ -59,7 +63,6 @@ trait OffersControllerTrait
     public function show(string $slug, ?Record $tenant = null)
     {
         $this->getRequest()->setAttribute('tenant', $tenant);
-        $this->getRequestFilters();
         $manager = OffersModels::offers();
         $query = $manager->paramsToQuery([
             'where' => [
@@ -75,7 +78,7 @@ trait OffersControllerTrait
                 ],
             ],
         ]);
-        $offer = $manager->findOneByQuery($manager->filter($query));
+        $offer = $manager->findOneByQuery($this->filterQueryForRequest($manager, $query));
         if (
             $offer !== null
             && (

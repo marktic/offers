@@ -33,7 +33,6 @@ trait CategoriesControllerTrait
     public function show(string $slug, ?Record $tenant = null)
     {
         $this->getRequest()->setAttribute('tenant', $tenant);
-        $this->getRequestFilters();
         $manager = OffersModels::categories();
         $query = $manager->paramsToQuery([
             'where' => [
@@ -41,7 +40,7 @@ trait CategoriesControllerTrait
                 ['status = ?', 'active'],
             ],
         ]);
-        $category = $manager->findOneByQuery($manager->filter($query));
+        $category = $manager->findOneByQuery($this->filterQueryForRequest($manager, $query));
         $filters = ['category_id' => (int) ($category->id ?? 0)];
         if ($tenant !== null) {
             $filters['tenant'] = $tenant;
