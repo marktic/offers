@@ -8,16 +8,14 @@ final class CreateOffersOffersTable extends AbstractMigration
 {
     public function change(): void
     {
-        if ($this->hasTable('mkt_offers_offers')) {
-            return;
-        }
-
         $this->table('mkt_offers_offers', ['id' => false, 'primary_key' => 'id'])
             ->addColumn('id', 'biginteger', ['identity' => true, 'signed' => false])
             ->addColumn('uuid', 'string', ['limit' => 36])
             ->addColumn('partner_id', 'biginteger', ['signed' => false])
             ->addColumn('name', 'string', ['limit' => 255])
             ->addColumn('slug', 'string', ['limit' => 255])
+            ->addColumn('tenant_id', 'biginteger', ['signed' => false, 'null' => true, 'default' => null])
+            ->addColumn('tenant', 'string', ['limit' => 255, 'null' => true, 'default' => null])
             ->addColumn('description', 'text', ['null' => true, 'default' => null])
             ->addColumn('summary', 'string', ['limit' => 500, 'null' => true, 'default' => null])
             ->addColumn('type', 'string', ['limit' => 32, 'default' => 'discount_code'])
@@ -41,7 +39,8 @@ final class CreateOffersOffersTable extends AbstractMigration
             ->addColumn('metadata', 'text', ['null' => true, 'default' => null])
             ->addTimestamps()
             ->addIndex(['uuid'], ['unique' => true, 'name' => 'mkt_offers_offers_uuid_unique'])
-            ->addIndex(['slug'], ['unique' => true, 'name' => 'mkt_offers_offers_slug_unique'])
+            ->addIndex(['tenant_id', 'tenant'], ['name' => 'mkt_offers_offers_tenant_idx'])
+            ->addIndex(['tenant_id', 'tenant', 'slug'], ['unique' => true, 'name' => 'mkt_offers_offers_tenant_slug_unique'])
             ->addIndex(['partner_id'], ['name' => 'mkt_offers_offers_partner_idx'])
             ->addIndex(['status', 'valid_from', 'valid_until'], ['name' => 'mkt_offers_offers_availability_idx'])
             ->addIndex(['featured', 'position'], ['name' => 'mkt_offers_offers_featured_idx'])
