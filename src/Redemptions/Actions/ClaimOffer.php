@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Marktic\Offers\Redemptions\Actions;
+
+use Marktic\Offers\Offers\Models\Offer;
+use Marktic\Offers\Offers\Types\RedemptionStatus;
+use Marktic\Offers\Redemptions\Eligibility\DenyAllEligibilityPolicy;
+use Marktic\Offers\Redemptions\Eligibility\EligibilityPolicyInterface;
+use Marktic\Offers\Redemptions\Exceptions\ClaimLimitReached;
+use Marktic\Offers\Redemptions\Exceptions\EligibilityDenied;
+use Marktic\Offers\Redemptions\Exceptions\RedemptionStateException;
+use Marktic\Offers\Utility\OffersModels;
+use PDO;
+
+class ClaimOffer extends AbstractRedemptionAction
+{
+    private EligibilityPolicyInterface $eligibilityPolicy;
+
+    public function __construct(
+        ?PDO $connection = null,
+        ?EligibilityPolicyInterface $eligibilityPolicy = null,
+    ) {
+        parent::__construct($connection);
+        $this->eligibilityPolicy = $eligibilityPolicy ?? new DenyAllEligibilityPolicy();
+    }
+
+    public function handle(
+        int $offerId,
+        string $subjectType,
+        string $subjectId,
+        array $context = [],
+    ): ClaimReceipt {
+        if ($offerId < 1) {
+            throw new \InvalidArgumentException('offerId must be positive.');
+        }
+        $this->assertSubject($subjectType, $subjectId);
+
+        return $this->transaction(function () use ($offerId, $subjectType, $subjectId, $context): ClaimReceipt {
+            // This locking read is the first database read in the transaction; limits come from its current row.
+            $offer = $this->lockOffer($offerId);
+            $this->lockPartner((int) $offer['partner_id']);
+            $this->assertOfferAvailable($offer);
+
+            $eligibility = json_decode((string) ($offer['eligibility'] ?? ''), true);
+            if (!is_array($eligibility) || $eligibility === []) {
+                throw new EligibilityDenied('Offer eligibility is not configured.');
+            }
+
+            $offerRecord = $this->hydrateOffer($offer);
+            if (!$this->eligibilityPolicy->isEligible($offerRecord, $subjectType, $subjectId, $context)) {
+                throw new EligibilityDenied('Subject is not eligible for this offer.');
+            }
+
+            if (
+                $offer['max_claims'] !== null
+                && (int) $offer['claimed_count'] >= (int) $offer['max_claims']
+            ) {
+                throw new ClaimLimitReached('Offer claim limit has been reached.');
+            }
+
+            $redemptionsTable = $this->table(
+                OffersModels::REDEMPTIONS,
+                \Marktic\Offers\Redemptions\Models\Redemptions::TABLE,
+            );
+            if ($offer['redemption_limit_per_user'] !== null) {
+                $sql = "SELECT id FROM {$redemptionsTable} "
+                    . "WHERE offer_id = ? AND subject_type = ? AND subject_id = ? "
+                    . "AND status IN ('claimed', 'redeemed')";
+                if ($this->driver() !== 'sqlite') {
+                    $sql .= ' FOR UPDATE';
+                }
+                $redemptions = $this->database()->fetchAll($sql, [$offerId, $subjectType, $subjectId]);
+                if (count($redemptions) >= (int) $offer['redemption_limit_per_user']) {
+                    throw new RedemptionStateException('Subject redemption limit has been reached.');
+                }
+            }
+
+            $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+            $token = bin2hex(random_bytes(32));
+            $redemptionData = [
+                'uuid' => $this->uuid(),
+                'offer_id' => $offerId,
+                'subject_type' => $subjectType,
+                'subject_id' => $subjectId,
+                'token_hash' => hash('sha256', $token),
+                'status' => RedemptionStatus::Claimed->value,
+                'claimed_at' => $now,
+                'redeemed_at' => null,
+                'cancelled_at' => null,
+                'metadata' => null,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+            $columns = array_keys($redemptionData);
+            $sql = 'INSERT INTO ' . $redemptionsTable . ' (' . implode(', ', $columns) . ') VALUES ('
+                . implode(', ', array_fill(0, count($columns), '?')) . ')';
+            $this->database()->execute($sql, array_values($redemptionData));
+            $redemptionId = (int) $this->database()->lastInsertId();
+
+            $offersTable = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
+            $this->database()->execute(
+                'UPDATE ' . $offersTable . ' SET claimed_count = claimed_count + 1, updated_at = ? WHERE id = ?',
+                [$now, $offerId],
+            );
+
+            $redemptionData['id'] = $redemptionId;
+
+            return new ClaimReceipt(new \Marktic\Offers\Redemptions\Models\Redemption($redemptionData), $token);
+        });
+    }
+}

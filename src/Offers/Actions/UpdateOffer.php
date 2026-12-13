@@ -1,0 +1,194 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Marktic\Offers\Offers\Actions;
+
+use DateTimeImmutable;
+use DateTimeInterface;
+use DateTimeZone;
+use InvalidArgumentException;
+use Marktic\Offers\Offers\Models\Offer;
+use Marktic\Offers\Offers\Types\OfferStatus;
+use Marktic\Offers\Offers\Types\OfferType;
+use Marktic\Offers\Redemptions\Actions\AbstractRedemptionAction;
+use Marktic\Offers\Redemptions\Exceptions\OfferNotFound;
+use Marktic\Offers\Redemptions\Exceptions\RedemptionStateException;
+use Marktic\Offers\Utility\OffersModels;
+
+class UpdateOffer extends AbstractRedemptionAction
+{
+    public function handle(int $id, array $attributes): Offer
+    {
+        if ($id < 1) {
+            throw new InvalidArgumentException('Offer id must be positive.');
+        }
+
+        $allowed = [
+            'partner_id',
+            'name',
+            'description',
+            'type',
+            'status',
+            'starts_at',
+            'ends_at',
+            'max_claims',
+            'max_redemptions',
+            'redemption_limit_per_user',
+            'eligibility',
+            'metadata',
+            'category_ids',
+        ];
+        $unknown = array_diff(array_keys($attributes), $allowed);
+        if ($unknown !== []) {
+            throw new InvalidArgumentException('Unsupported offer attributes: ' . implode(', ', $unknown));
+        }
+
+        return $this->transaction(function () use ($id, $attributes): Offer {
+            $current = $this->lockOffer($id);
+            $data = [];
+            foreach (['name', 'description', 'starts_at', 'ends_at'] as $field) {
+                if (array_key_exists($field, $attributes)) {
+                    $data[$field] = $field === 'starts_at' || $field === 'ends_at'
+                        ? $this->formatDate($attributes[$field])
+                        : $attributes[$field];
+                }
+            }
+
+            if (isset($attributes['partner_id'])) {
+                $partnerId = filter_var($attributes['partner_id'], FILTER_VALIDATE_INT);
+                if ($partnerId === false || $partnerId < 1) {
+                    throw new InvalidArgumentException('partner_id must be a positive integer.');
+                }
+                $partners = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
+                if ($this->database()->fetchOne('SELECT id FROM ' . $partners . ' WHERE id = ?', [$partnerId]) === false) {
+                    throw new OfferNotFound('Offer partner not found.');
+                }
+                $data['partner_id'] = $partnerId;
+            }
+
+            if (isset($attributes['type'])) {
+                $data['type'] = OfferType::assertSupported((string) $attributes['type']);
+            }
+            if (isset($attributes['status'])) {
+                $data['status'] = OfferStatus::from((string) $attributes['status'])->value;
+            }
+            foreach (['max_claims', 'max_redemptions', 'redemption_limit_per_user'] as $field) {
+                if (array_key_exists($field, $attributes)) {
+                    $data[$field] = $this->optionalLimit($attributes[$field], $field);
+                    if ($data[$field] === 0 && $field === 'redemption_limit_per_user') {
+                        throw new InvalidArgumentException('redemption_limit_per_user must be positive or null.');
+                    }
+                }
+            }
+            foreach (['eligibility', 'metadata'] as $field) {
+                if (array_key_exists($field, $attributes)) {
+                    if (!is_array($attributes[$field])) {
+                        throw new InvalidArgumentException($field . ' must be a JSON object.');
+                    }
+                    $data[$field] = json_encode($attributes[$field], JSON_THROW_ON_ERROR);
+                }
+            }
+
+            $start = $data['starts_at'] ?? $current['starts_at'];
+            $end = $data['ends_at'] ?? $current['ends_at'];
+            if ($start !== null && $end !== null && $start >= $end) {
+                throw new InvalidArgumentException('ends_at must be later than starts_at.');
+            }
+            if (
+                isset($data['max_claims'])
+                && $data['max_claims'] !== null
+                && $data['max_claims'] < (int) $current['claimed_count']
+            ) {
+                throw new RedemptionStateException('max_claims cannot be lower than claims already recorded.');
+            }
+            if (
+                isset($data['max_redemptions'])
+                && $data['max_redemptions'] !== null
+                && $data['max_redemptions'] < (int) $current['redeemed_count']
+            ) {
+                throw new RedemptionStateException('max_redemptions cannot be lower than redemptions already recorded.');
+            }
+
+            if (array_key_exists('name', $data)) {
+                $data['name'] = trim((string) $data['name']);
+                if ($data['name'] === '' || strlen($data['name']) > 255) {
+                    throw new InvalidArgumentException('Offer name must be between 1 and 255 characters.');
+                }
+            }
+            if ($data !== []) {
+                $data['updated_at'] = $this->now();
+                $sets = array_map(static fn (string $field): string => $field . ' = ?', array_keys($data));
+                $offers = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
+                $this->database()->execute(
+                    'UPDATE ' . $offers . ' SET ' . implode(', ', $sets) . ' WHERE id = ?',
+                    [...array_values($data), $id],
+                );
+            }
+
+            if (array_key_exists('category_ids', $attributes)) {
+                $categoryIds = $this->categoryIds($attributes['category_ids']);
+                $pivot = $this->table(OffersModels::OFFER_CATEGORIES, OffersModels::OFFER_CATEGORIES_TABLE);
+                $this->database()->execute('DELETE FROM ' . $pivot . ' WHERE offer_id = ?', [$id]);
+                $now = $this->now();
+                foreach ($categoryIds as $categoryId) {
+                    $this->database()->execute(
+                        'INSERT INTO ' . $pivot
+                        . ' (offer_id, category_id, created_at, updated_at) VALUES (?, ?, ?, ?)',
+                        [$id, $categoryId, $now, $now],
+                    );
+                }
+            }
+
+            $updated = array_replace($current, $data, ['updated_at' => $data['updated_at'] ?? $current['updated_at']]);
+
+            return new Offer($updated);
+        });
+    }
+
+    private function optionalLimit(mixed $value, string $field): ?int
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        $limit = filter_var($value, FILTER_VALIDATE_INT);
+        if ($limit === false || $limit < 0) {
+            throw new InvalidArgumentException($field . ' must be a non-negative integer or null.');
+        }
+
+        return $limit;
+    }
+
+    private function formatDate(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!$value instanceof DateTimeInterface && !is_string($value)) {
+            throw new InvalidArgumentException('Offer dates must be date strings or DateTimeInterface values.');
+        }
+
+        $date = $value instanceof DateTimeInterface
+            ? DateTimeImmutable::createFromInterface($value)
+            : new DateTimeImmutable($value, new DateTimeZone('UTC'));
+
+        return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    }
+
+    private function categoryIds(mixed $value): array
+    {
+        if (!is_array($value)) {
+            throw new InvalidArgumentException('category_ids must be an array of category identifiers.');
+        }
+        $ids = [];
+        foreach ($value as $categoryId) {
+            $id = filter_var($categoryId, FILTER_VALIDATE_INT);
+            if ($id === false || $id < 1) {
+                throw new InvalidArgumentException('category_ids must contain positive integers.');
+            }
+            $ids[$id] = $id;
+        }
+
+        return array_values($ids);
+    }
+}
