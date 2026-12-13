@@ -10,12 +10,14 @@ use DateTimeInterface;
 use DateTimeZone;
 use Marktic\Offers\Offers\Types\OfferStatus;
 use Marktic\Offers\Offers\Types\OfferType;
+use Marktic\Offers\AbstractBase\Models\Tenancy\HasTenantRecord;
 use Marktic\Offers\Redemptions\Eligibility\EligibilityPolicyInterface;
 use Marktic\Offers\Redemptions\Eligibility\RedemptionSubjectInterface;
 
 trait OfferTrait
 {
     use HasMediaTrait;
+    use HasTenantRecord;
 
     public function registerMediaConversions(): void
     {

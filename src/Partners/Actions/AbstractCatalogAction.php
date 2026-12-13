@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marktic\Offers\Partners\Actions;
 
 use InvalidArgumentException;
+use Nip\Records\Record;
 use Marktic\Offers\Redemptions\Actions\AbstractRedemptionAction;
 use PDO;
 use PDOStatement;
@@ -61,13 +62,13 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         });
     }
 
-    protected function updateRecord(int $id, array $attributes): object
+    protected function updateRecord(int $id, array $attributes, ?Record $tenant = null): object
     {
         $this->assertId($id);
         $data = $this->validateAttributes($attributes, false);
 
-        return $this->transaction(function () use ($id, $data): object {
-            $current = $this->lockRecord($id);
+        return $this->transaction(function () use ($id, $data, $tenant): object {
+            $current = $this->lockRecord($id, $tenant);
             if (isset($data['slug'])) {
                 $this->assertSlugAvailable($this->catalogTable(), $data['slug'], $id);
             }
@@ -85,11 +86,11 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         });
     }
 
-    protected function deleteRecord(int $id): void
+    protected function deleteRecord(int $id, ?Record $tenant = null): void
     {
         $this->assertId($id);
-        $this->transaction(function () use ($id): void {
-            $this->lockRecord($id);
+        $this->transaction(function () use ($id, $tenant): void {
+            $this->lockRecord($id, $tenant);
             $sql = 'SELECT ' . $this->referenceColumn() . ' FROM ' . $this->referenceTable()
                 . ' WHERE ' . $this->referenceColumn() . ' = ?';
             if ($this->driver() !== 'sqlite') {
@@ -107,13 +108,22 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         if ($limit < 1 || $limit > 1000 || $offset < 0) {
             throw new InvalidArgumentException('Limit must be between 1 and 1000 and offset must be non-negative.');
         }
-        $allowed = $this->partnerFields() ? ['name', 'slug', 'status'] : ['name', 'slug', 'status', 'position'];
+        $allowed = $this->partnerFields() ? ['name', 'slug', 'status', 'tenant'] : ['name', 'slug', 'status', 'position', 'tenant'];
         if (array_diff(array_keys($filters), $allowed) !== []) {
             throw new InvalidArgumentException('Unsupported ' . $this->entityName() . ' filters.');
         }
         $conditions = [];
         $values = [];
         foreach ($filters as $field => $value) {
+            if ($field === 'tenant') {
+                if (!$value instanceof Record) {
+                    throw new InvalidArgumentException('tenant must be a host record.');
+                }
+                $conditions[] = 'tenant = ? AND tenant_id = ?';
+                $values[] = $value->getManager()->getMorphName();
+                $values[] = $value->id;
+                continue;
+            }
             $validated = $this->validateAttributes([$field => $value], false);
             $conditions[] = $field . ' = ?';
             $values[] = $validated[$field];
@@ -129,6 +139,9 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
     private function validateAttributes(array $attributes, bool $creating): array
     {
         $allowed = ['name', 'slug', 'description', 'status', 'metadata'];
+        if ($creating) {
+            $allowed[] = 'tenant';
+        }
         if ($this->partnerFields()) {
             array_push($allowed, 'website', 'url', 'email');
         } else {
@@ -143,6 +156,14 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         }
         $data = [];
         foreach ($attributes as $field => $value) {
+            if ($field === 'tenant') {
+                if (!$value instanceof Record) {
+                    throw new InvalidArgumentException('tenant must be a host record.');
+                }
+                $data['tenant_id'] = $value->id;
+                $data['tenant'] = $value->getManager()->getMorphName();
+                continue;
+            }
             if ($field === 'metadata') {
                 if ($value !== null && !is_array($value)) {
                     throw new InvalidArgumentException('metadata must be an array or null.');
@@ -247,7 +268,7 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         ) !== false;
     }
 
-    private function lockRecord(int $id): array
+    private function lockRecord(int $id, ?Record $tenant = null): array
     {
         $table = $this->catalogTable();
         if ($this->driver() === 'sqlite') {
@@ -255,9 +276,16 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         } elseif (!in_array($this->driver(), ['mysql', 'pgsql'], true)) {
             throw new RuntimeException('Catalog locking is supported only with MySQL, PostgreSQL, or SQLite.');
         }
+        $where = 'id = ?';
+        $parameters = [$id];
+        if ($tenant !== null) {
+            $where .= ' AND tenant = ? AND tenant_id = ?';
+            $parameters[] = $tenant->getManager()->getMorphName();
+            $parameters[] = $tenant->id;
+        }
         $row = $this->fetchRow(
-            'SELECT * FROM ' . $table . ' WHERE id = ?' . ($this->driver() === 'sqlite' ? '' : ' FOR UPDATE'),
-            [$id],
+            'SELECT * FROM ' . $table . ' WHERE ' . $where . ($this->driver() === 'sqlite' ? '' : ' FOR UPDATE'),
+            $parameters,
         );
         if ($row === false) {
             throw new RuntimeException(ucfirst($this->entityName()) . ' not found.');

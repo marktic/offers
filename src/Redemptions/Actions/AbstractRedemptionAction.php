@@ -7,6 +7,7 @@ namespace Marktic\Offers\Redemptions\Actions;
 use Bytic\Actions\Action;
 use Marktic\Offers\Redemptions\Exceptions\OfferNotFound;
 use Marktic\Offers\Utility\OffersModels;
+use Nip\Records\Record;
 use PDO;
 use RuntimeException;
 use Throwable;
@@ -48,7 +49,7 @@ abstract class AbstractRedemptionAction extends Action
         }
     }
 
-    protected function lockOffer(int $offerId): array
+    protected function lockOffer(int $offerId, ?Record $tenant = null): array
     {
         $table = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
         if ($this->driver() === 'sqlite') {
@@ -61,11 +62,17 @@ abstract class AbstractRedemptionAction extends Action
         }
 
         $sql = 'SELECT * FROM ' . $table . ' WHERE id = ?';
+        $parameters = [$offerId];
+        if ($tenant !== null) {
+            $sql .= ' AND tenant = ? AND tenant_id = ?';
+            $parameters[] = $tenant->getManager()->getMorphName();
+            $parameters[] = $tenant->id;
+        }
         if ($this->driver() !== 'sqlite') {
             $sql .= ' FOR UPDATE';
         }
 
-        $offer = $this->database()->fetchOne($sql, [$offerId]);
+        $offer = $this->database()->fetchOne($sql, $parameters);
         if (!is_array($offer)) {
             throw new OfferNotFound('Offer not found.');
         }
@@ -73,15 +80,21 @@ abstract class AbstractRedemptionAction extends Action
         return $offer;
     }
 
-    protected function lockPartner(int $partnerId): array
+    protected function lockPartner(int $partnerId, ?Record $tenant = null): array
     {
         $table = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
         $sql = 'SELECT * FROM ' . $table . ' WHERE id = ?';
+        $parameters = [$partnerId];
+        if ($tenant !== null) {
+            $sql .= ' AND tenant = ? AND tenant_id = ?';
+            $parameters[] = $tenant->getManager()->getMorphName();
+            $parameters[] = $tenant->id;
+        }
         if ($this->driver() !== 'sqlite') {
             $sql .= ' FOR UPDATE';
         }
 
-        $partner = $this->database()->fetchOne($sql, [$partnerId]);
+        $partner = $this->database()->fetchOne($sql, $parameters);
         if (!is_array($partner) || $partner['status'] !== 'active') {
             throw new \Marktic\Offers\Redemptions\Exceptions\OfferUnavailable('Offer partner is not active.');
         }

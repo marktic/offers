@@ -9,16 +9,17 @@ use Marktic\Offers\Offers\Models\Offer;
 use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\Redemptions\Actions\AbstractRedemptionAction;
 use Marktic\Offers\Utility\OffersModels;
+use Nip\Records\Record;
 
 class ListAvailableOffers extends AbstractRedemptionAction
 {
     /**
-     * @param array{partner_id?: int, category_id?: int, type?: string, featured?: bool, search?: string, page?: int, per_page?: int} $filters
+     * @param array{tenant?: Record, partner_id?: int, category_id?: int, type?: string, featured?: bool, search?: string, page?: int, per_page?: int} $filters
      * @return list<Offer>
      */
     public function handle(array $filters = []): array
     {
-        $allowed = ['partner_id', 'category_id', 'type', 'featured', 'search', 'page', 'per_page'];
+        $allowed = ['tenant', 'partner_id', 'category_id', 'type', 'featured', 'search', 'page', 'per_page'];
         if (array_diff(array_keys($filters), $allowed) !== []) {
             throw new InvalidArgumentException('Unsupported offer list filter.');
         }
@@ -38,6 +39,16 @@ class ListAvailableOffers extends AbstractRedemptionAction
             '(o.redemption_limit IS NULL OR o.redeemed_count < o.redemption_limit)',
         ];
         $parameters = ['active', $this->now(), $this->now()];
+        if (array_key_exists('tenant', $filters)) {
+            $tenant = $filters['tenant'];
+            if (!$tenant instanceof Record) {
+                throw new InvalidArgumentException('tenant must be a host record.');
+            }
+            $conditions[] = 'o.tenant = ? AND o.tenant_id = ?';
+            $conditions[] = 'p.tenant = o.tenant AND p.tenant_id = o.tenant_id';
+            $parameters[] = $tenant->getManager()->getMorphName();
+            $parameters[] = $tenant->id;
+        }
         foreach (['partner_id', 'category_id'] as $field) {
             if (isset($filters[$field])) {
                 $id = filter_var($filters[$field], FILTER_VALIDATE_INT);
@@ -47,10 +58,22 @@ class ListAvailableOffers extends AbstractRedemptionAction
                 if ($field === 'partner_id') {
                     $conditions[] = 'o.partner_id = ?';
                 } else {
-                    $conditions[] = 'EXISTS (SELECT 1 FROM ' . $this->table(
+                    $pivot = $this->table(
                         OffersModels::OFFER_CATEGORIES,
                         OffersModels::OFFER_CATEGORIES_TABLE,
-                    ) . ' oc WHERE oc.offer_id = o.id AND oc.category_id = ?)';
+                    );
+                    if (isset($filters['tenant'])) {
+                        $categories = $this->table(
+                            OffersModels::CATEGORIES,
+                            \Marktic\Offers\Categories\Models\Categories::TABLE,
+                        );
+                        $conditions[] = 'EXISTS (SELECT 1 FROM ' . $pivot . ' oc INNER JOIN ' . $categories
+                            . ' c ON c.id = oc.category_id WHERE oc.offer_id = o.id AND oc.category_id = ?'
+                            . ' AND c.tenant = o.tenant AND c.tenant_id = o.tenant_id)';
+                    } else {
+                        $conditions[] = 'EXISTS (SELECT 1 FROM ' . $pivot
+                            . ' oc WHERE oc.offer_id = o.id AND oc.category_id = ?)';
+                    }
                 }
                 $parameters[] = $id;
             }

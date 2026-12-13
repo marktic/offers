@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Marktic\Offers\Partners\Models\Traits;
 
 use ByTIC\MediaLibrary\HasMedia\HasMediaTrait;
+use Marktic\Offers\AbstractBase\Models\Tenancy\HasTenantRecord;
 
 trait PartnerTrait
 {
     use HasMediaTrait;
+    use HasTenantRecord;
 
     public function registerMediaConversions(): void
     {

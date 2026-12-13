@@ -14,6 +14,7 @@ use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\Redemptions\Actions\AbstractRedemptionAction;
 use Marktic\Offers\Redemptions\Exceptions\OfferNotFound;
 use Marktic\Offers\Utility\OffersModels;
+use Nip\Records\Record;
 use RuntimeException;
 
 class CreateOffer extends AbstractRedemptionAction
@@ -21,6 +22,7 @@ class CreateOffer extends AbstractRedemptionAction
     public function handle(array $attributes): Offer
     {
         $allowed = [
+            'tenant',
             'partner_id',
             'name',
             'slug',
@@ -80,6 +82,10 @@ class CreateOffer extends AbstractRedemptionAction
             throw new InvalidArgumentException('valid_until must be later than valid_from.');
         }
         $categoryIds = $this->categoryIds($attributes['category_ids'] ?? []);
+        $tenant = $attributes['tenant'] ?? null;
+        if ($tenant !== null && !$tenant instanceof Record) {
+            throw new InvalidArgumentException('tenant must be a host record.');
+        }
         $slug = $this->slug((string) ($attributes['slug'] ?? $name));
         $discountType = $attributes['discount_type'] ?? null;
         if ($discountType !== null && !in_array($discountType, ['percentage', 'fixed'], true)) {
@@ -126,6 +132,7 @@ class CreateOffer extends AbstractRedemptionAction
             $validFrom,
             $validUntil,
             $categoryIds,
+            $tenant,
             $slug,
             $discountType,
             $discountValue,
@@ -134,17 +141,27 @@ class CreateOffer extends AbstractRedemptionAction
             $position,
         ): Offer {
             $partnersTable = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
+            $partnerSql = 'SELECT id FROM ' . $partnersTable . ' WHERE id = ?';
+            $partnerParameters = [$partnerId];
+            if ($tenant !== null) {
+                $partnerSql .= ' AND tenant = ? AND tenant_id = ?';
+                $partnerParameters[] = $tenant->getManager()->getMorphName();
+                $partnerParameters[] = $tenant->id;
+            }
             $partner = $this->database()->fetchOne(
-                'SELECT id FROM ' . $partnersTable . ' WHERE id = ?',
-                [$partnerId],
+                $partnerSql,
+                $partnerParameters,
             );
             if ($partner === false) {
                 throw new OfferNotFound('Offer partner not found.');
             }
+            $this->assertCategoriesBelongToTenant($categoryIds, $tenant);
 
             $now = $this->now();
             $offerData = [
                 'uuid' => $this->uuid(),
+                'tenant_id' => $tenant?->id,
+                'tenant' => $tenant?->getManager()->getMorphName(),
                 'partner_id' => $partnerId,
                 'name' => $name,
                 'slug' => $slug,
@@ -240,6 +257,27 @@ class CreateOffer extends AbstractRedemptionAction
         }
 
         return array_values($ids);
+    }
+
+    private function assertCategoriesBelongToTenant(array $categoryIds, ?Record $tenant): void
+    {
+        if ($tenant === null || $categoryIds === []) {
+            return;
+        }
+
+        $categories = $this->table(OffersModels::CATEGORIES, \Marktic\Offers\Categories\Models\Categories::TABLE);
+        $placeholders = implode(', ', array_fill(0, count($categoryIds), '?'));
+        $rows = $this->database()->fetchAll(
+            'SELECT id FROM ' . $categories . ' WHERE id IN (' . $placeholders . ') AND tenant = ? AND tenant_id = ?',
+            [
+                ...$categoryIds,
+                $tenant->getManager()->getMorphName(),
+                $tenant->id,
+            ],
+        );
+        if (count($rows) !== count($categoryIds)) {
+            throw new OfferNotFound('Offer category not found.');
+        }
     }
 
     private function slug(string $value): string

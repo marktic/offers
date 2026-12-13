@@ -11,6 +11,7 @@ use Marktic\Offers\Redemptions\Actions\ListRedemptions;
 use Marktic\Offers\Redemptions\Eligibility\RedemptionSubjectInterface;
 use Marktic\Offers\Offers\Types\OfferStatus;
 use Marktic\Offers\Utility\OffersModels;
+use Nip\Records\Record;
 use Nip\Controllers\Response\ResponsePayload;
 use RuntimeException;
 
@@ -26,7 +27,7 @@ trait OffersControllerTrait
 {
     use AbstractControllerTrait;
 
-    public function index()
+    public function index(?Record $tenant = null)
     {
         $now = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
         $offers = OffersModels::offers()->newQuery()
@@ -35,6 +36,9 @@ trait OffersControllerTrait
             ->where('(valid_until IS NULL OR valid_until >= ?)', $now)
             ->where('(max_claims IS NULL OR claimed_count < max_claims)')
             ->where('(redemption_limit IS NULL OR redeemed_count < redemption_limit)')
+            ->where($tenant === null ? '1 = 1' : 'tenant = ? AND tenant_id = ?', ...(
+                $tenant === null ? [] : [$tenant->getManager()->getMorphName(), $tenant->id]
+            ))
             ->orderBy('featured DESC, position ASC, name ASC')
             ->all();
 
@@ -42,7 +46,14 @@ trait OffersControllerTrait
         /** @var Offer $offer */
         foreach ($offers as $offer) {
             $partner = $offer->partner;
-            if ($partner === null || $partner->status !== 'active') {
+            if (
+                $partner === null
+                || $partner->status !== 'active'
+                || ($tenant !== null && (
+                    $partner->tenant !== $offer->tenant
+                    || (string) $partner->tenant_id !== (string) $offer->tenant_id
+                ))
+            ) {
                 continue;
             }
 
@@ -66,14 +77,18 @@ trait OffersControllerTrait
         return $this->payload();
     }
 
-    public function show(string $slug)
+    public function show(string $slug, ?Record $tenant = null)
     {
-        $offers = OffersModels::offers()->newQuery()
+        $query = OffersModels::offers()->newQuery()
             ->where('slug = ?', $slug)
             ->where('status = ?', OfferStatus::Published->value)
             ->where('(valid_from IS NULL OR valid_from <= ?)', (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s'))
-            ->where('(valid_until IS NULL OR valid_until >= ?)', (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s'))
-            ->all();
+            ->where('(valid_until IS NULL OR valid_until >= ?)', (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s'));
+        if ($tenant !== null) {
+            $query->where('tenant = ?', $tenant->getManager()->getMorphName())
+                ->where('tenant_id = ?', $tenant->id);
+        }
+        $offers = $query->all();
         $offer = $offers[0] ?? null;
         if (
             $offer !== null

@@ -8,18 +8,19 @@ use Marktic\Offers\Offers\Types\OfferStatus;
 use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\Redemptions\Actions\AbstractRedemptionAction;
 use Marktic\Offers\Utility\OffersModels;
+use Nip\Records\Record;
 
 class PublishOffer extends AbstractRedemptionAction
 {
-    public function handle(int $id): \Marktic\Offers\Offers\Models\Offer
+    public function handle(int $id, ?Record $tenant = null): \Marktic\Offers\Offers\Models\Offer
     {
-        return $this->transaction(function () use ($id): \Marktic\Offers\Offers\Models\Offer {
+        return $this->transaction(function () use ($id, $tenant): \Marktic\Offers\Offers\Models\Offer {
             if ($id < 1) {
                 throw new \InvalidArgumentException('Offer id must be positive.');
             }
 
-            $offer = $this->lockOffer($id);
-            $this->lockPartner((int) $offer['partner_id']);
+            $offer = $this->lockOffer($id, $tenant);
+            $this->lockPartner((int) $offer['partner_id'], $tenant);
             OfferType::validateAttributes((string) $offer['type'], [
                 ...$offer,
                 'status' => OfferStatus::Published->value,
