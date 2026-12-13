@@ -10,11 +10,11 @@ final class CreateOffersPartnersTable extends AbstractMigration
     {
         $this->table('mkt_offers_partners', ['id' => false, 'primary_key' => 'id'])
             ->addColumn('id', 'biginteger', ['identity' => true, 'signed' => false])
+            ->addColumn('tenant_id', 'biginteger', ['signed' => false, 'null' => true, 'default' => null])
+            ->addColumn('tenant', 'string', ['limit' => 255, 'null' => true, 'default' => null])
             ->addColumn('uuid', 'string', ['limit' => 36])
             ->addColumn('name', 'string', ['limit' => 255])
             ->addColumn('slug', 'string', ['limit' => 255])
-            ->addColumn('tenant_id', 'biginteger', ['signed' => false, 'null' => true, 'default' => null])
-            ->addColumn('tenant', 'string', ['limit' => 255, 'null' => true, 'default' => null])
             ->addColumn('description', 'text', ['null' => true, 'default' => null])
             ->addColumn('email', 'string', ['limit' => 255, 'null' => true, 'default' => null])
             ->addColumn('url', 'string', ['limit' => 2048, 'null' => true, 'default' => null])
