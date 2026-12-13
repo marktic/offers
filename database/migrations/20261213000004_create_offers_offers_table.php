@@ -8,6 +8,10 @@ final class CreateOffersOffersTable extends AbstractMigration
 {
     public function change(): void
     {
+        if ($this->hasTable('mkt_offers_offers')) {
+            return;
+        }
+
         $this->table('mkt_offers_offers', ['id' => false, 'primary_key' => 'id'])
             ->addColumn('id', 'biginteger', ['identity' => true, 'signed' => false])
             ->addColumn('uuid', 'string', ['limit' => 36])

@@ -8,6 +8,10 @@ final class CreateOffersOffersCategoriesTable extends AbstractMigration
 {
     public function change(): void
     {
+        if ($this->hasTable('mkt_offers_offers_categories')) {
+            return;
+        }
+
         $this->table('mkt_offers_offers_categories', [
             'id' => false,
             'primary_key' => ['offer_id', 'category_id'],

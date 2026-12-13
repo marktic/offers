@@ -51,19 +51,28 @@ extend `OffersRepository` and use the matching repository trait. For example:
 namespace App\Offers\Models;
 
 use Marktic\Offers\AbstractBase\Models\OffersRecord;
+use Marktic\Offers\AbstractBase\Models\OffersRepository;
 use Marktic\Offers\Offers\Models\Traits\OfferTrait;
+use Marktic\Offers\Offers\Models\Traits\OffersTrait;
+use ByTIC\MediaLibrary\HasMedia\Interfaces\HasMedia;
 
-class Offer extends OffersRecord
+class Offer extends OffersRecord implements HasMedia
 {
     use OfferTrait;
+}
+
+class Offers extends OffersRepository
+{
+    use OffersTrait;
 }
 ```
 
 Define the corresponding repository with `OffersTrait` and map it in
 `config/mkt_offers.php` under `OffersModels::OFFERS`. Apply the same pattern to
 `Category`/`Categories`, `Partner`/`Partners`, and `Redemption`/`Redemptions`.
-Repository relations resolve the configured repositories, so map all
-customized repositories when customizing related model classes.
+Custom offer and partner records should also implement MediaLibrary's `HasMedia`
+interface. Repository relations resolve the configured repositories, so map
+all customized repositories when customizing related model classes.
 
 Administrative routes and media upload endpoints must be protected by the
 host's authentication, authorization and request-forgery protections. Resolve
