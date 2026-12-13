@@ -87,6 +87,10 @@ class UpdateOffer extends AbstractRedemptionAction
             if (isset($attributes['status'])) {
                 $data['status'] = OfferStatus::from((string) $attributes['status'])->value;
             }
+            OfferType::validateAttributes(
+                (string) ($data['type'] ?? $current['type']),
+                array_replace($current, $data),
+            );
             if (array_key_exists('discount_type', $attributes)) {
                 $discountType = $attributes['discount_type'];
                 if ($discountType !== null && !in_array($discountType, ['percentage', 'fixed'], true)) {

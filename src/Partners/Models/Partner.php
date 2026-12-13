@@ -38,7 +38,7 @@ class Partner extends OffersRecord implements HasMedia
     public function getLogoUrl(): ?string
     {
         if ($this->hasLogo()) {
-            return $this->getLogo()->getFullUrl();
+            return $this->getLogo()->getFullUrl('thumb');
         }
 
         $metadata = $this->metadata;

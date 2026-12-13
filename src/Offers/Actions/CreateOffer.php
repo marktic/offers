@@ -58,6 +58,7 @@ class CreateOffer extends AbstractRedemptionAction
 
         $type = OfferType::assertSupported((string) ($attributes['type'] ?? OfferType::DiscountCode));
         $status = OfferStatus::from((string) ($attributes['status'] ?? OfferStatus::Draft->value));
+        OfferType::validateAttributes($type, $attributes + ['status' => $status->value]);
         $eligibility = $attributes['eligibility'] ?? [];
         $metadata = $attributes['metadata'] ?? [];
         if (!is_array($eligibility) || !is_array($metadata)) {

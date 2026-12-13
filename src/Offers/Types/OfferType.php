@@ -31,7 +31,14 @@ final class OfferType
     /** @var array<string, string> */
     private static array $registered = [];
 
-    public static function register(string $type, ?string $label = null): void
+    /** @var array<string, callable(array<string, mixed>): void> */
+    private static array $validators = [];
+
+    public static function register(
+        string $type,
+        ?string $label = null,
+        ?callable $validator = null,
+    ): void
     {
         self::validate($type);
         if (isset(self::BUILT_INS[$type])) {
@@ -39,6 +46,9 @@ final class OfferType
         }
 
         self::$registered[$type] = $label ?? $type;
+        if ($validator !== null) {
+            self::$validators[$type] = $validator;
+        }
     }
 
     public static function isSupported(string $type): bool
@@ -67,6 +77,57 @@ final class OfferType
         }
 
         return self::$registered[$type] ?? self::BUILT_INS[$type];
+    }
+
+    public static function callToActionLabel(string $type): string
+    {
+        self::assertSupported($type);
+        $key = 'mkt_offers-offers.labels.cta.' . $type;
+        if (function_exists('translator')) {
+            try {
+                $label = \translator()->trans($key);
+                if (is_string($label) && $label !== $key) {
+                    return $label;
+                }
+            } catch (\Throwable) {
+            }
+        }
+
+        return match ($type) {
+            self::DiscountCode => 'Reveal code',
+            self::DiscountLink => 'Get discount',
+            self::Voucher => 'Claim voucher',
+            self::FreeProduct, self::FreeService => 'Claim benefit',
+            self::SpecialPrice => 'View offer',
+            self::MembershipCard => 'Show membership card',
+            self::ExclusiveAccess => 'Get access',
+            default => self::$registered[$type] ?? $type,
+        };
+    }
+
+    /** @param array<string, mixed> $attributes */
+    public static function validateAttributes(string $type, array $attributes): void
+    {
+        self::assertSupported($type);
+        $isPublished = ($attributes['status'] ?? null) === OfferStatus::Published->value;
+        if ($isPublished) {
+            if ($type === self::DiscountCode && trim((string) ($attributes['code'] ?? '')) === '') {
+                throw new InvalidArgumentException('Published discount-code offers require a code.');
+            }
+            if ($type === self::DiscountLink && trim((string) ($attributes['url'] ?? '')) === '') {
+                throw new InvalidArgumentException('Published discount-link offers require a URL.');
+            }
+            if (
+                in_array($type, [self::FreeProduct, self::FreeService], true)
+                && trim((string) ($attributes['description'] ?? $attributes['summary'] ?? '')) === ''
+            ) {
+                throw new InvalidArgumentException('Published product and service offers require a description.');
+            }
+        }
+
+        if (isset(self::$validators[$type])) {
+            (self::$validators[$type])($attributes);
+        }
     }
 
     public static function assertSupported(string $type): string

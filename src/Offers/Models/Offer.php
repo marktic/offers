@@ -11,6 +11,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use Marktic\Offers\AbstractBase\Models\OffersRecord;
 use Marktic\Offers\Offers\Types\OfferStatus;
+use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\Redemptions\Eligibility\EligibilityPolicyInterface;
 use Marktic\Offers\Redemptions\Eligibility\RedemptionSubjectInterface;
 
@@ -134,12 +135,22 @@ class Offer extends OffersRecord implements HasMedia
 
     public function getCoverUrl(): ?string
     {
-        return $this->hasCover() ? $this->getCover()->getFullUrl() : null;
+        return $this->hasCover() ? $this->getCover()->getFullUrl('thumb') : null;
     }
 
     public function getGallery()
     {
         return $this->getMedia('images');
+    }
+
+    public function getTypeLabel(): string
+    {
+        return OfferType::label((string) $this->type);
+    }
+
+    public function getCallToActionLabel(): string
+    {
+        return OfferType::callToActionLabel((string) $this->type);
     }
 
     public function getEligibilityRules(): array

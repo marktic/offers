@@ -30,8 +30,7 @@ trait OffersControllerTrait
             ->where('status = ?', OfferStatus::Published->value)
             ->where('(valid_from IS NULL OR valid_from <= ?)', $now)
             ->where('(valid_until IS NULL OR valid_until >= ?)', $now)
-            ->orderBy('featured DESC')
-            ->orderBy('position')
+            ->orderBy('featured DESC, position ASC, name ASC')
             ->all();
 
         $items = [];
@@ -44,8 +43,15 @@ trait OffersControllerTrait
 
             $items[] = [
                 'name' => (string) $offer->name,
-                'description' => $offer->description === null ? null : (string) $offer->description,
+                'slug' => (string) $offer->slug,
+                'summary' => (string) ($offer->summary ?: $offer->description),
                 'type' => (string) $offer->type,
+                'type_label' => $offer->getTypeLabel(),
+                'featured' => (bool) $offer->featured,
+                'cover_url' => $offer->getCoverUrl(),
+                'valid_until' => $offer->valid_until,
+                'partner_name' => (string) $partner->name,
+                'partner_logo_url' => $partner->getLogoUrl(),
             ];
         }
 
