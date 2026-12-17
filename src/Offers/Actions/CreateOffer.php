@@ -313,7 +313,7 @@ class CreateOffer extends AbstractRedemptionAction
         return $slug;
     }
 
-    private function now(): string
+    protected function now(): string
     {
         return (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
     }
