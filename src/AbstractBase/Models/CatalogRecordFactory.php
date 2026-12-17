@@ -174,7 +174,7 @@ final class CatalogRecordFactory
             throw new InvalidArgumentException('A slug is required when the name cannot be converted to ASCII.');
         }
 
-        return substr($slug, 0, 255);
+        return rtrim(substr($slug, 0, 255), '-');
     }
 
     private static function slugExists(RecordManager $manager, string $slug, ?Record $tenant): bool
