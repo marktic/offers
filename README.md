@@ -88,9 +88,9 @@ the tenant server-side; never trust a tenant identifier supplied by a client.
 
 ```php
 use Marktic\Offers\Offers\Actions\ListAvailableOffers;
-use Marktic\Offers\Partners\Actions\CreatePartner;
+use Marktic\Offers\Partners\Models\Partner;
 
-$partner = (new CreatePartner())->handle([
+$partner = Partner::create([
     'name' => 'SportGuru',
     'tenant' => $tenantRecord,
 ]);
@@ -127,21 +127,23 @@ once any redemption exists, so archive those offers instead.
 
 ## Creating catalog records
 
-Actions accept validated arrays and return package records. For example:
+Partner and category records provide `create()` and `delete()` model methods.
+Offer creation and deletion remain actions because they coordinate categories,
+tenant ownership, and redemption history. For example:
 
 ```php
-use Marktic\Offers\Categories\Actions\CreateCategory;
 use Marktic\Offers\Offers\Actions\CreateOffer;
 use Marktic\Offers\Offers\Actions\PublishOffer;
-use Marktic\Offers\Partners\Actions\CreatePartner;
+use Marktic\Offers\Categories\Models\Category;
+use Marktic\Offers\Partners\Models\Partner;
 
-$partner = (new CreatePartner())->handle([
+$partner = Partner::create([
     'name' => 'SportGuru',
     'slug' => 'sportguru',
     'status' => 'active',
     'url' => 'https://example.test',
 ]);
-$category = (new CreateCategory())->handle([
+$category = Category::create([
     'name' => 'Equipment',
     'slug' => 'equipment',
 ]);

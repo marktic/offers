@@ -5,12 +5,25 @@ declare(strict_types=1);
 namespace Marktic\Offers\Partners\Models\Traits;
 
 use ByTIC\MediaLibrary\HasMedia\HasMediaTrait;
+use Marktic\Offers\AbstractBase\Models\CatalogRecordFactory;
 use Marktic\Offers\AbstractBase\Models\Tenancy\HasTenantRecord;
+use Marktic\Offers\Utility\OffersModels;
+use Nip\Records\Record;
 
 trait PartnerTrait
 {
     use HasMediaTrait;
     use HasTenantRecord;
+
+    public static function create(array $attributes): static
+    {
+        return CatalogRecordFactory::create(OffersModels::partners(), $attributes, true);
+    }
+
+    public function delete(?Record $tenant = null): void
+    {
+        CatalogRecordFactory::delete($this, $tenant);
+    }
 
     public function registerMediaConversions(): void
     {

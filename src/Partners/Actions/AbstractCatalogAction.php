@@ -19,60 +19,15 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
 
     abstract protected function entityName(): string;
 
-    abstract protected function referenceTable(): string;
-
-    abstract protected function referenceColumn(): string;
-
     protected function partnerFields(): bool
     {
         return false;
     }
 
-    protected function createRecord(array $attributes): object
-    {
-        $data = $this->validateAttributes($attributes, true);
-
-        return $this->transaction(function () use ($data): object {
-            $table = $this->catalogTable();
-            $tenantId = $data['tenant_id'] ?? null;
-            $tenantType = $data['tenant'] ?? null;
-            $data['slug'] = $data['slug'] ?? $this->availableSlug(
-                $table,
-                $data['name'],
-                $tenantId,
-                $tenantType,
-            );
-            $this->assertSlugAvailable($table, $data['slug'], null, $tenantId, $tenantType);
-            $data = ['uuid' => $this->uuid()] + $data;
-            $data += ['description' => null];
-            if ($this->partnerFields()) {
-                $data += ['website' => null, 'status' => 'active'];
-            }
-            $data['created_at'] = $data['updated_at'] = $this->now();
-            $columns = array_keys($data);
-            $sql = 'INSERT INTO ' . $table . ' (' . implode(', ', $columns) . ') VALUES ('
-                . implode(', ', array_fill(0, count($columns), '?')) . ')';
-            if ($this->driver() === 'pgsql') {
-                $row = $this->fetchRow($sql . ' RETURNING id', array_values($data));
-                $id = (int) ($row['id'] ?? 0);
-            } else {
-                $this->executeStatement($sql, array_values($data));
-                $id = (int) $this->database()->lastInsertId();
-            }
-            if ($id < 1) {
-                throw new RuntimeException('Unable to obtain the created ' . $this->entityName() . ' id.');
-            }
-
-            $class = $this->modelClass();
-
-            return new $class(['id' => $id] + $data);
-        });
-    }
-
     protected function updateRecord(int $id, array $attributes, ?Record $tenant = null): object
     {
         $this->assertId($id);
-        $data = $this->validateAttributes($attributes, false);
+        $data = $this->validateAttributes($attributes);
 
         return $this->transaction(function () use ($id, $data, $tenant): object {
             $current = $this->lockRecord($id, $tenant);
@@ -96,23 +51,6 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
             $class = $this->modelClass();
 
             return new $class(array_replace($current, $data));
-        });
-    }
-
-    protected function deleteRecord(int $id, ?Record $tenant = null): void
-    {
-        $this->assertId($id);
-        $this->transaction(function () use ($id, $tenant): void {
-            $this->lockRecord($id, $tenant);
-            $sql = 'SELECT ' . $this->referenceColumn() . ' FROM ' . $this->referenceTable()
-                . ' WHERE ' . $this->referenceColumn() . ' = ?';
-            if ($this->driver() !== 'sqlite') {
-                $sql .= ' FOR UPDATE';
-            }
-            if ($this->fetchRow($sql, [$id]) !== false) {
-                throw new RuntimeException(ucfirst($this->entityName()) . ' with assigned offers cannot be deleted.');
-            }
-            $this->executeStatement('DELETE FROM ' . $this->catalogTable() . ' WHERE id = ?', [$id]);
         });
     }
 
@@ -141,7 +79,7 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
                 $values[] = $value->id;
                 continue;
             }
-            $validated = $this->validateAttributes([$field => $value], false);
+            $validated = $this->validateAttributes([$field => $value]);
             $conditions[] = $field . ' = ?';
             $values[] = $validated[$field];
         }
@@ -153,12 +91,9 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         return array_map(static fn (array $row): object => new $class($row), $this->executeStatement($sql, $values)->fetchAll(PDO::FETCH_ASSOC));
     }
 
-    private function validateAttributes(array $attributes, bool $creating): array
+    private function validateAttributes(array $attributes): array
     {
         $allowed = ['name', 'slug', 'description', 'status', 'metadata'];
-        if ($creating) {
-            $allowed[] = 'tenant';
-        }
         if ($this->partnerFields()) {
             array_push($allowed, 'website', 'url', 'email');
         } else {
@@ -167,9 +102,6 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         $unknown = array_diff(array_keys($attributes), $allowed);
         if ($unknown !== []) {
             throw new InvalidArgumentException('Unsupported ' . $this->entityName() . ' attributes: ' . implode(', ', $unknown));
-        }
-        if ($creating && !array_key_exists('name', $attributes)) {
-            throw new InvalidArgumentException('A name is required.');
         }
         $data = [];
         foreach ($attributes as $field => $value) {
@@ -251,28 +183,6 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         }
 
         return $data;
-    }
-
-    private function availableSlug(
-        string $table,
-        string $name,
-        int|string|null $tenantId,
-        ?string $tenantType,
-    ): string
-    {
-        $ascii = function_exists('iconv') ? iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name) : $name;
-        $base = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($ascii === false ? $name : $ascii)), '-');
-        if ($base === '') {
-            throw new InvalidArgumentException('A slug is required when the name cannot be converted to ASCII.');
-        }
-        $base = rtrim(substr($base, 0, 255), '-');
-        $slug = $base;
-        for ($suffix = 2; $this->slugExists($table, $slug, null, $tenantId, $tenantType); ++$suffix) {
-            $ending = '-' . $suffix;
-            $slug = rtrim(substr($base, 0, 255 - strlen($ending)), '-') . $ending;
-        }
-
-        return $slug;
     }
 
     private function assertSlugAvailable(

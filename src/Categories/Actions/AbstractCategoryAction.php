@@ -26,13 +26,4 @@ abstract class AbstractCategoryAction extends AbstractCatalogAction
         return 'category';
     }
 
-    protected function referenceTable(): string
-    {
-        return $this->table(OffersModels::OFFER_CATEGORIES, OffersModels::OFFER_CATEGORIES_TABLE);
-    }
-
-    protected function referenceColumn(): string
-    {
-        return 'category_id';
-    }
 }
