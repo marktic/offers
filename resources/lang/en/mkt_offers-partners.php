@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'mkt_offers-partners.labels.title' => 'Partners',
+    'mkt_offers-partners.labels.title.singular' => 'Partner',
+    'mkt_offers-partners.labels.add' => 'Add partner',
+    'mkt_offers-partners.messages.add' => 'Partner added successfully.',
+    'mkt_offers-partners.messages.edit' => 'Partner updated successfully.',
+    'mkt_offers-partners.messages.delete' => 'Partner deleted successfully.',
+    'mkt_offers-partners.messages.dnx' => 'No partners found.',
+    'mkt_offers-partners.messages.form.submit' => 'Save',
+    'mkt_offers-partners.labels.id' => 'ID',
+    'mkt_offers-partners.labels.uuid' => 'UUID',
+    'mkt_offers-partners.labels.name' => 'Name',
+    'mkt_offers-partners.labels.slug' => 'Slug',
+    'mkt_offers-partners.labels.description' => 'Description',
+    'mkt_offers-partners.labels.website' => 'Website',
+    'mkt_offers-partners.labels.status' => 'Status',
+    'mkt_offers-partners.labels.status.active' => 'Active',
+    'mkt_offers-partners.labels.status.inactive' => 'Inactive',
+    'mkt_offers-partners.labels.created_at' => 'Created At',
+    'mkt_offers-partners.labels.updated_at' => 'Updated At',
+    'mkt_offers-partners.images.title' => 'Images',
+    'mkt_offers-partners.images.upload' => 'Upload images',
+    'mkt_offers-partners.images.empty' => 'No images have been added.',
+];

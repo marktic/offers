@@ -1,0 +1,223 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Marktic\Offers\Redemptions\Actions;
+
+use Bytic\Actions\Action;
+use Marktic\Offers\Redemptions\Exceptions\OfferNotFound;
+use Marktic\Offers\Utility\OffersModels;
+use Nip\Records\Record;
+use PDO;
+use RuntimeException;
+use Throwable;
+
+abstract class AbstractRedemptionAction extends Action
+{
+    private ?RedemptionConnection $database = null;
+
+    public function __construct(protected ?PDO $connection = null)
+    {
+    }
+
+    protected function database(): RedemptionConnection
+    {
+        return $this->database ??= new RedemptionConnection(
+            $this->connection ??= \Marktic\Offers\Utility\DatabaseConnection::resolve(),
+        );
+    }
+
+    protected function driver(): string
+    {
+        return $this->database()->driver();
+    }
+
+    protected function transaction(callable $callback): mixed
+    {
+        $database = $this->database();
+        $savepoint = $database->begin();
+
+        try {
+            $result = $callback();
+            $database->commit($savepoint);
+
+            return $result;
+        } catch (Throwable $exception) {
+            $database->rollBack($savepoint);
+
+            throw $exception;
+        }
+    }
+
+    protected function lockOffer(int $offerId, ?Record $tenant = null): array
+    {
+        $table = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
+        if ($this->driver() === 'sqlite') {
+            $this->database()->execute(
+                'UPDATE ' . $table . ' SET claimed_count = claimed_count WHERE id = ?',
+                [$offerId],
+            );
+        } elseif (!in_array($this->driver(), ['mysql', 'pgsql'], true)) {
+            throw new RuntimeException('Offers redemption locking is supported only with MySQL, PostgreSQL, or SQLite.');
+        }
+
+        $sql = 'SELECT * FROM ' . $table . ' WHERE id = ?';
+        $parameters = [$offerId];
+        if ($tenant !== null) {
+            $sql .= ' AND tenant = ? AND tenant_id = ?';
+            $parameters[] = $tenant->getManager()->getMorphName();
+            $parameters[] = $tenant->id;
+        }
+        if ($this->driver() !== 'sqlite') {
+            $sql .= ' FOR UPDATE';
+        }
+
+        $offer = $this->database()->fetchOne($sql, $parameters);
+        if (!is_array($offer)) {
+            throw new OfferNotFound('Offer not found.');
+        }
+
+        return $offer;
+    }
+
+    protected function lockPartner(int $partnerId, ?Record $tenant = null): array
+    {
+        $table = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
+        $sql = 'SELECT * FROM ' . $table . ' WHERE id = ?';
+        $parameters = [$partnerId];
+        if ($tenant !== null) {
+            $sql .= ' AND tenant = ? AND tenant_id = ?';
+            $parameters[] = $tenant->getManager()->getMorphName();
+            $parameters[] = $tenant->id;
+        }
+        if ($this->driver() !== 'sqlite') {
+            $sql .= ' FOR UPDATE';
+        }
+
+        $partner = $this->database()->fetchOne($sql, $parameters);
+        if (!is_array($partner) || $partner['status'] !== 'active') {
+            throw new \Marktic\Offers\Redemptions\Exceptions\OfferUnavailable('Offer partner is not active.');
+        }
+
+        return $partner;
+    }
+
+    protected function lockRedemption(int $offerId, int $redemptionId): array
+    {
+        $table = $this->table(OffersModels::REDEMPTIONS, \Marktic\Offers\Redemptions\Models\Redemptions::TABLE);
+        $sql = 'SELECT * FROM ' . $table . ' WHERE offer_id = ? AND id = ?';
+        if ($this->driver() !== 'sqlite') {
+            $sql .= ' FOR UPDATE';
+        }
+
+        $redemption = $this->database()->fetchOne($sql, [$offerId, $redemptionId]);
+        if (!is_array($redemption)) {
+            throw new \Marktic\Offers\Redemptions\Exceptions\RedemptionNotFound('Redemption not found.');
+        }
+
+        return $redemption;
+    }
+
+    protected function findRedemptionForToken(string $tokenHash): array
+    {
+        $table = $this->table(OffersModels::REDEMPTIONS, \Marktic\Offers\Redemptions\Models\Redemptions::TABLE);
+        $redemption = $this->database()->fetchOne(
+            'SELECT id, offer_id FROM ' . $table . ' WHERE token_hash = ?',
+            [$tokenHash],
+        );
+        if (!is_array($redemption)) {
+            throw new \Marktic\Offers\Redemptions\Exceptions\RedemptionNotFound('Redemption not found.');
+        }
+
+        return [
+            'id' => (int) $redemption['id'],
+            'offer_id' => (int) $redemption['offer_id'],
+        ];
+    }
+
+    protected function assertSubject(string $subjectType, string $subjectId): void
+    {
+        if (
+            trim($subjectType) === ''
+            || trim($subjectId) === ''
+            || trim($subjectType) !== $subjectType
+            || trim($subjectId) !== $subjectId
+            || strlen($subjectType) > 100
+            || strlen($subjectId) > 191
+        ) {
+            throw new \InvalidArgumentException('A valid host subject type and identifier are required.');
+        }
+    }
+
+    protected function assertToken(string $token): string
+    {
+        if (!preg_match('/\A[a-f0-9]{64}\z/i', $token)) {
+            throw new \Marktic\Offers\Redemptions\Exceptions\RedemptionNotFound('Redemption not found.');
+        }
+
+        return hash('sha256', $token);
+    }
+
+    protected function assertTokenMatches(array $redemption, string $tokenHash): void
+    {
+        if (!hash_equals((string) $redemption['token_hash'], $tokenHash)) {
+            throw new \Marktic\Offers\Redemptions\Exceptions\RedemptionNotFound('Redemption not found.');
+        }
+    }
+
+    protected function assertOfferAvailable(array $offer): void
+    {
+        if ($offer['status'] !== 'published') {
+            throw new \Marktic\Offers\Redemptions\Exceptions\OfferUnavailable('Offer is not published.');
+        }
+
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        if ($offer['valid_from'] !== null && new \DateTimeImmutable($offer['valid_from'], new \DateTimeZone('UTC')) > $now) {
+            throw new \Marktic\Offers\Redemptions\Exceptions\OfferUnavailable('Offer is not available yet.');
+        }
+        if ($offer['valid_until'] !== null && new \DateTimeImmutable($offer['valid_until'], new \DateTimeZone('UTC')) < $now) {
+            throw new \Marktic\Offers\Redemptions\Exceptions\OfferUnavailable('Offer has expired.');
+        }
+    }
+
+    protected function now(): string
+    {
+        return (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
+    }
+
+    protected function hydrateRedemption(array $redemption): \Marktic\Offers\Redemptions\Models\Redemption
+    {
+        unset($redemption['token_hash']);
+
+        return new \Marktic\Offers\Redemptions\Models\Redemption($redemption);
+    }
+
+    protected function hydrateOffer(array $offer): \Marktic\Offers\Offers\Models\Offer
+    {
+        return new \Marktic\Offers\Offers\Models\Offer($offer);
+    }
+
+    protected function uuid(): string
+    {
+        $bytes = random_bytes(16);
+        $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
+        $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
+
+        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
+    }
+
+    protected function table(string $name, string $default): string
+    {
+        $table = \Marktic\Offers\Utility\PackageConfig::tableName($name, $default) ?? $default;
+        if (!preg_match('/\A[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?\z/', $table)) {
+            throw new RuntimeException('Invalid configured Offers table name.');
+        }
+
+        $quote = $this->driver() === 'mysql' ? '`' : '"';
+
+        return implode('.', array_map(
+            static fn (string $segment): string => $quote . $segment . $quote,
+            explode('.', $table),
+        ));
+    }
+}
