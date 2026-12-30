@@ -18,6 +18,12 @@ trait PartnerTrait
     use HasMediaTrait;
     use HasTenantRecord;
 
+    /** Plain text: escape it before printing. */
+    public function getName(): string
+    {
+        return (string) $this->name;
+    }
+
     public static function create(array $attributes): static
     {
         $allowed = ['name', 'slug', 'description', 'status', 'metadata', 'tenant', 'website', 'url', 'email'];

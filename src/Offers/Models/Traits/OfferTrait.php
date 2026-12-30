@@ -21,6 +21,12 @@ trait OfferTrait
     use HasMediaTrait;
     use HasTenantRecord;
 
+    /** Plain text: escape it before printing. */
+    public function getName(): string
+    {
+        return (string) $this->name;
+    }
+
     public function registerMediaConversions(): void
     {
         $this->addMediaConversion('thumb')
