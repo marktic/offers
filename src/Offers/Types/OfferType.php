@@ -9,6 +9,7 @@ use InvalidArgumentException;
 final class OfferType
 {
     public const DiscountCode = 'discount_code';
+    public const UniqueCode = 'unique_code';
     public const DiscountLink = 'discount_link';
     public const Voucher = 'voucher';
     public const FreeProduct = 'free_product';
@@ -19,6 +20,7 @@ final class OfferType
 
     private const BUILT_INS = [
         self::DiscountCode => 'Discount code',
+        self::UniqueCode => 'Unique codes',
         self::DiscountLink => 'Discount link',
         self::Voucher => 'Voucher',
         self::FreeProduct => 'Free product',
@@ -95,6 +97,7 @@ final class OfferType
 
         return match ($type) {
             self::DiscountCode => 'Reveal code',
+            self::UniqueCode => 'Get your code',
             self::DiscountLink => 'Get discount',
             self::Voucher => 'Claim voucher',
             self::FreeProduct, self::FreeService => 'Claim benefit',

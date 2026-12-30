@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Offers\Redemptions\Actions;
 
+use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\Offers\Types\RedemptionStatus;
 use Marktic\Offers\Redemptions\Exceptions\RedemptionStateException;
 use Marktic\Offers\Utility\OffersModels;
@@ -35,6 +36,10 @@ class CancelRedemption extends AbstractRedemptionAction
             }
             if ($redemption['status'] !== RedemptionStatus::Claimed->value) {
                 throw new RedemptionStateException('Only a claimed redemption can be cancelled.');
+            }
+            if ($offer['type'] === OfferType::UniqueCode) {
+                // The subject has seen the code, so giving the claim back would hand out a second one.
+                throw new RedemptionStateException('A claimed unique code cannot be cancelled.');
             }
             if ((int) $offer['claimed_count'] < 1) {
                 throw new RedemptionStateException('Offer claim counter is inconsistent.');

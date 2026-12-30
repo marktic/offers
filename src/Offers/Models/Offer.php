@@ -30,7 +30,8 @@ use Marktic\Offers\Offers\Models\Traits\OfferTrait;
  * @property string|null $valid_until
  * @property int|null $max_claims
  * @property int|null $redemption_limit
- * @property int|null $redemption_limit_per_user
+ * @property int|null $redemption_limit_per_user claims allowed per subject in each limit_period
+ * @property string|null $limit_period month or year; null counts all claims
  * @property bool $featured
  * @property int $position
  * @property int $claimed_count

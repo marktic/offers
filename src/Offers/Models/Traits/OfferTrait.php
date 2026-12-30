@@ -9,6 +9,7 @@ use ByTIC\MediaLibrary\MediaRepository\MediaRepository;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Marktic\Offers\Codes\Actions\CountOfferCodes;
 use Marktic\Offers\Offers\Types\OfferStatus;
 use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\AbstractBase\Models\Tenancy\HasTenantRecord;
@@ -62,7 +63,13 @@ trait OfferTrait
     {
         return $this->isActive($at)
             && !$this->hasReachedClaimLimit()
-            && !$this->hasReachedRedemptionLimit();
+            && !$this->hasReachedRedemptionLimit()
+            && ($this->type !== OfferType::UniqueCode || $this->hasFreeCodes());
+    }
+
+    public function hasFreeCodes(): bool
+    {
+        return (new CountOfferCodes())->handle($this)->free() > 0;
     }
 
     public function isAvailable(?DateTimeInterface $at = null): bool

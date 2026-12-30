@@ -6,6 +6,7 @@ namespace Marktic\Offers\Utility;
 
 use ByTIC\PackageBase\Utility\ModelFinder;
 use Marktic\Offers\Categories\Models\Categories;
+use Marktic\Offers\Codes\Models\OfferCodes;
 use Marktic\Offers\Offers\Models\Offers;
 use Marktic\Offers\OffersServiceProvider;
 use Marktic\Offers\Partners\Models\Partners;
@@ -19,6 +20,7 @@ class OffersModels extends ModelFinder
     public const REDEMPTIONS = 'redemptions';
     public const PARTNERS = 'partners';
     public const CATEGORIES = 'categories';
+    public const CODES = 'codes';
     public const OFFER_CATEGORIES = 'offer_categories';
     public const OFFER_CATEGORIES_TABLE = 'mkt_offers_offers_categories';
     public const PARTNER_MEDIA = 'partner_media';
@@ -41,6 +43,11 @@ class OffersModels extends ModelFinder
     public static function categories(): Categories|RecordManager
     {
         return static::getModels(self::CATEGORIES, Categories::class);
+    }
+
+    public static function codes(): OfferCodes|RecordManager
+    {
+        return static::getModels(self::CODES, OfferCodes::class);
     }
 
     protected static function getModels(string $type, string $default)

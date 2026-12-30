@@ -64,6 +64,7 @@ final class OfferDetailsFormTest extends DatabaseTestCase
             'valid_from' => '2027-01-01',
             'valid_until' => '2027-01-31',
             'redemption_limit_per_user' => '1',
+            'limit_period' => 'month',
             'eligibility' => '{"rule":"test"}',
             'status' => 'draft',
         ];
@@ -77,6 +78,7 @@ final class OfferDetailsFormTest extends DatabaseTestCase
         self::assertSame('ten-percent-off', $row['slug']);
         self::assertNotEmpty($row['uuid']);
         self::assertSame($data['summary'], $row['summary']);
+        self::assertSame('month', $row['limit_period']);
         self::assertSame(['rule' => 'test'], json_decode($row['eligibility'], true));
         // The chosen days run from midnight to midnight in Bucharest and are stored in UTC.
         self::assertSame('2026-12-31 22:00:00', $row['valid_from']);

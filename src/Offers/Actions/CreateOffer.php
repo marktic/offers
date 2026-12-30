@@ -41,6 +41,7 @@ class CreateOffer extends AbstractRedemptionAction
             'max_claims',
             'redemption_limit',
             'redemption_limit_per_user',
+            'limit_period',
             'featured',
             'position',
             'eligibility',
@@ -76,6 +77,7 @@ class CreateOffer extends AbstractRedemptionAction
         if ($perUserLimit === 0) {
             throw new InvalidArgumentException('redemption_limit_per_user must be positive or null.');
         }
+        $limitPeriod = $this->limitPeriod($attributes['limit_period'] ?? null, $perUserLimit);
         $validFrom = $this->formatDate($attributes['valid_from'] ?? null);
         $validUntil = $this->formatDate($attributes['valid_until'] ?? null);
         if ($validFrom !== null && $validUntil !== null && $validFrom >= $validUntil) {
@@ -136,6 +138,7 @@ class CreateOffer extends AbstractRedemptionAction
             $maxClaims,
             $redemptionLimit,
             $perUserLimit,
+            $limitPeriod,
             $validFrom,
             $validUntil,
             $categoryIds,
@@ -195,6 +198,7 @@ class CreateOffer extends AbstractRedemptionAction
                 'max_claims' => $maxClaims,
                 'redemption_limit' => $redemptionLimit,
                 'redemption_limit_per_user' => $perUserLimit,
+                'limit_period' => $limitPeriod,
                 'claimed_count' => 0,
                 'redeemed_count' => 0,
                 'featured' => (int) $featured,

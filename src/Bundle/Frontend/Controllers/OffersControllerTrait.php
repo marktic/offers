@@ -10,6 +10,7 @@ use Marktic\Offers\Offers\Models\Offer;
 use Marktic\Offers\Redemptions\Actions\ListRedemptions;
 use Marktic\Offers\Redemptions\Eligibility\RedemptionSubjectInterface;
 use Marktic\Offers\Offers\Types\OfferStatus;
+use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\Utility\OffersModels;
 use Nip\Records\Record;
 use Nip\Controllers\Response\ResponsePayload;
@@ -46,6 +47,11 @@ trait OffersControllerTrait
                 ['(valid_until IS NULL OR valid_until >= ?)', $now],
                 ['(max_claims IS NULL OR claimed_count < max_claims)'],
                 ['(redemption_limit IS NULL OR redeemed_count < redemption_limit)'],
+                [
+                    '(type <> ? OR EXISTS (SELECT 1 FROM ' . OffersModels::codes()->getTable() . ' free_code'
+                    . ' WHERE free_code.offer_id = ' . $offersTable . '.id AND free_code.redemption_id IS NULL))',
+                    OfferType::UniqueCode,
+                ],
                 [
                     'EXISTS (SELECT 1 FROM ' . $partnersTable . ' partner WHERE partner.id = '
                     . $offersTable . '.partner_id AND partner.status = ? AND (('

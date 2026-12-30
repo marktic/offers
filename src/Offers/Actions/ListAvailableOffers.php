@@ -37,6 +37,8 @@ class ListAvailableOffers extends AbstractRedemptionAction
             '(o.valid_until IS NULL OR o.valid_until >= ?)',
             '(o.max_claims IS NULL OR o.claimed_count < o.max_claims)',
             '(o.redemption_limit IS NULL OR o.redeemed_count < o.redemption_limit)',
+            "(o.type <> 'unique_code' OR EXISTS (SELECT 1 FROM " . $this->codesTable()
+                . ' uc WHERE uc.offer_id = o.id AND uc.redemption_id IS NULL))',
         ];
         $parameters = ['active', $this->now(), $this->now()];
         if (array_key_exists('tenant', $filters)) {

@@ -10,6 +10,7 @@ use InvalidArgumentException;
 use Marktic\Offers\Bundle\Base\Forms\FormModel;
 use Marktic\Offers\Offers\Actions\CreateOffer;
 use Marktic\Offers\Offers\Actions\UpdateOffer;
+use Marktic\Offers\Offers\Types\LimitPeriod;
 use Marktic\Offers\Offers\Types\OfferStatus;
 use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\Partners\Models\Partner;
@@ -49,6 +50,9 @@ class DetailsForm extends FormModel
         $this->addNumber('max_claims', $this->getModelLabel('max_claims'));
         $this->addNumber('redemption_limit', $this->getModelLabel('redemption_limit'));
         $this->addNumber('redemption_limit_per_user', $this->getModelLabel('redemption_limit_per_user'));
+        $this->addSelectWithOptions('limit_period', $this->getModelLabel('limit_period'), false, [
+            '' => $this->getModelLabel('limit_period.lifetime'),
+        ] + $this->enumOptions(LimitPeriod::cases(), 'limit_period'));
         $this->addSelectWithOptions('featured', $this->getModelLabel('featured'), false, [
             '0' => $this->getModelLabel('featured.no'),
             '1' => $this->getModelLabel('featured.yes'),
@@ -108,6 +112,8 @@ class DetailsForm extends FormModel
         }
 
         return $this->withSlug($attributes + [
+            // Without a limit there is nothing to count per period.
+            'limit_period' => $attributes['redemption_limit_per_user'] === null ? null : $this->textValue('limit_period'),
             'valid_from' => $this->dateValue('valid_from', '00:00:00'),
             'valid_until' => $this->dateValue('valid_until', '23:59:59'),
             'featured' => $this->textValue('featured') === '1',

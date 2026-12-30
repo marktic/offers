@@ -28,6 +28,11 @@ class PackageConfig extends \ByTIC\PackageBase\Utility\PackageConfig
         return static::instance()->get('database.connection');
     }
 
+    public static function timezone(): \DateTimeZone
+    {
+        return new \DateTimeZone(static::instance()->get('timezone') ?: date_default_timezone_get());
+    }
+
     public static function shouldRunMigrations(): bool
     {
         return (bool) static::instance()->get('database.migrations', true);

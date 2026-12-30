@@ -23,7 +23,8 @@ use PHPUnit\Framework\TestCase;
  * Runs on an in-memory SQLite database. Set OFFERS_TEST_MYSQL_SOCKET to the
  * socket of a disposable MySQL server to run the same tests through mysqli,
  * the handle bytic/database gives the package in production. They drop and
- * recreate the tables of its `offers_test` database.
+ * recreate the tables of its `offers_test` database. Set
+ * OFFERS_TEST_MYSQL_DATABASE to use another one, to run parts in parallel.
  */
 abstract class DatabaseTestCase extends TestCase
 {
@@ -35,17 +36,18 @@ abstract class DatabaseTestCase extends TestCase
     {
         $socket = getenv('OFFERS_TEST_MYSQL_SOCKET') ?: null;
         if ($socket !== null) {
+            $database = getenv('OFFERS_TEST_MYSQL_DATABASE') ?: 'offers_test';
             ini_set('mysqli.default_socket', $socket);
             $host = (new ConnectionFactory())->make([
                 'driver' => 'mysql',
                 'host' => 'localhost',
                 'username' => 'root',
                 'password' => '',
-                'database' => 'offers_test',
+                'database' => $database,
                 'prefix' => '',
             ]);
             $this->connection = $host->getPdo();
-            $pdo = new PDO('mysql:unix_socket=' . $socket . ';dbname=offers_test', 'root', '');
+            $pdo = new PDO('mysql:unix_socket=' . $socket . ';dbname=' . $database, 'root', '');
         } else {
             $this->connection = $pdo = new PDO('sqlite::memory:');
             $host = new SqliteConnection($pdo);
@@ -77,6 +79,7 @@ abstract class DatabaseTestCase extends TestCase
             OffersModels::categories(),
             OffersModels::offers(),
             OffersModels::redemptions(),
+            OffersModels::codes(),
         ];
         foreach ($repositories as $repository) {
             $repository->setDB($connection);
@@ -136,7 +139,7 @@ abstract class DatabaseTestCase extends TestCase
 
     private function migrate(PDO $pdo, string $adapterName): void
     {
-        $options = ['connection' => $pdo, 'name' => $adapterName === 'mysql' ? 'offers_test' : ':memory:'];
+        $options = ['connection' => $pdo, 'name' => $adapterName === 'mysql' ? $pdo->query('SELECT DATABASE()')->fetchColumn() : ':memory:'];
         $adapter = $adapterName === 'mysql' ? new MysqlAdapter($options) : new SqliteAdapter($options);
         if ($adapterName === 'mysql') {
             $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');

@@ -136,8 +136,8 @@ Partner 1 ─── * Offer * ─── * OfferCategory
 ```
 
 The package owns `mkt_offers_partners`, `mkt_offers_offers`,
-`mkt_offers_categories`, `mkt_offers_offers_categories`, and
-`mkt_offers_redemptions` by default. Table names can be overridden in package
+`mkt_offers_categories`, `mkt_offers_offers_categories`, `mkt_offers_codes`,
+and `mkt_offers_redemptions` by default. Table names can be overridden in package
 configuration. Offers retain their redemption history: deletion is refused
 once any redemption exists, so archive those offers instead.
 
@@ -179,7 +179,7 @@ $offer = (new CreateOffer())->handle([
 $offer = (new PublishOffer())->handle($offer->id);
 ```
 
-Supported built-in types are `discount_code`, `discount_link`, `voucher`,
+Supported built-in types are `discount_code`, `unique_code`, `discount_link`, `voucher`,
 `free_product`, `free_service`, `special_price`, `membership_card`, and
 `exclusive_access`. Register application-specific types during application
 boot; an optional callback validates their attributes:
@@ -221,6 +221,40 @@ Offer and partner models integrate with MediaLibrary. Upload fields should use
 the module's media components and the collection names above; render image
 conversion `thumb` for offer cards. Configure your application's fallback
 image in its views.
+
+## Claim limits
+
+`redemption_limit_per_user` is how many times one subject can claim an offer;
+`null` is unlimited. `limit_period` says when the count starts again: `month`,
+`year`, or `null` for the lifetime of the offer. Months and years are calendar
+periods in the `timezone` of `config/mkt_offers.php`, or PHP's default timezone.
+`max_claims` limits the claims of all subjects together.
+
+`GetClaimAllowance` tells how many claims a subject has left and when the count
+starts again, to show before claiming. `ClaimOffer` enforces the limit.
+
+A shared `discount_code` can be used again at the partner once it was seen, so
+these limits only hold for `unique_code` and `voucher` offers.
+
+## Unique codes
+
+A `unique_code` offer has its own list of codes. Each claim takes the next free
+one, and the offer is not listed as available when there are none left.
+
+```php
+use Marktic\Offers\Codes\Actions\AddOfferCodes;
+use Marktic\Offers\Codes\CodeList;
+
+$result = (new AddOfferCodes())->handle($offer->id, CodeList::fromText($pasted), $tenantRecord);
+// or CodeList::fromCsv($fileContents), which reads the first column
+$result->added;
+$result->skipped; // repeated, or already on the offer
+```
+
+`CountOfferCodes` returns the total, claimed and free codes. `RemoveOfferCodes`
+only removes free codes. A claimed code has been seen, so its claim can't be
+cancelled. Restrict these actions to administrators, and don't show codes to
+anyone else.
 
 ## Eligibility and redemptions
 
@@ -290,7 +324,8 @@ composer test
 ```
 
 The suite runs on in-memory SQLite and skips the form tests, which need MySQL.
-To run everything on MySQL, create an `offers_test` database on a disposable
+To run everything on MySQL, create an `offers_test` database (or name another
+with `OFFERS_TEST_MYSQL_DATABASE`) on a disposable
 local server where `root` has no password. Its tables are dropped:
 
 ```bash

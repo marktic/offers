@@ -34,6 +34,7 @@ class DeleteOffer extends AbstractRedemptionAction
 
             $pivot = $this->table(OffersModels::OFFER_CATEGORIES, OffersModels::OFFER_CATEGORIES_TABLE);
             $offers = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
+            $this->database()->execute('DELETE FROM ' . $this->codesTable() . ' WHERE offer_id = ?', [$id]);
             $this->database()->execute('DELETE FROM ' . $pivot . ' WHERE offer_id = ?', [$id]);
             $this->database()->execute('DELETE FROM ' . $offers . ' WHERE id = ?', [$id]);
         });

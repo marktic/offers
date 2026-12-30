@@ -10,6 +10,7 @@ use Marktic\Offers\Offers\Types\RedemptionStatus;
 use Marktic\Offers\Redemptions\Eligibility\DenyAllEligibilityPolicy;
 use Marktic\Offers\Redemptions\Eligibility\EligibilityPolicyInterface;
 use Marktic\Offers\Redemptions\Exceptions\ClaimLimitReached;
+use Marktic\Offers\Redemptions\Exceptions\CodesExhausted;
 use Marktic\Offers\Redemptions\Exceptions\EligibilityDenied;
 use Marktic\Offers\Redemptions\Exceptions\RedemptionStateException;
 use Marktic\Offers\Utility\OffersModels;
@@ -76,23 +77,19 @@ class ClaimOffer extends AbstractRedemptionAction
                 OffersModels::REDEMPTIONS,
                 \Marktic\Offers\Redemptions\Models\Redemptions::TABLE,
             );
-            if ($offer['redemption_limit_per_user'] !== null) {
-                $sql = "SELECT id FROM {$redemptionsTable} "
-                    . "WHERE offer_id = ? AND subject_type = ? AND subject_id = ? "
-                    . "AND status IN ('claimed', 'redeemed')";
-                if ($this->driver() !== 'sqlite') {
-                    $sql .= ' FOR UPDATE';
-                }
-                $redemptions = $this->database()->fetchAll($sql, [$offerId, $subjectType, $subjectId]);
-                if (count($redemptions) >= (int) $offer['redemption_limit_per_user']) {
-                    throw new RedemptionStateException('Subject redemption limit has been reached.');
-                }
+            if (
+                $offer['redemption_limit_per_user'] !== null
+                && $this->claimAllowance($offer, $subjectType, $subjectId, true)->isUsedUp()
+            ) {
+                throw new RedemptionStateException('Subject redemption limit has been reached.');
             }
+            $uniqueCode = $offer['type'] === OfferType::UniqueCode ? $this->nextFreeCode($offerId) : null;
 
             $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
             $token = bin2hex(random_bytes(32));
             $assignedCode = match ($offer['type']) {
                 OfferType::DiscountCode => $offer['code'],
+                OfferType::UniqueCode => $uniqueCode['code'],
                 OfferType::Voucher => strtoupper(bin2hex(random_bytes(12))),
                 default => null,
             };
@@ -117,6 +114,12 @@ class ClaimOffer extends AbstractRedemptionAction
                 . implode(', ', array_fill(0, count($columns), '?')) . ')';
             $this->database()->execute($sql, array_values($redemptionData));
             $redemptionId = (int) $this->database()->lastInsertId();
+            if ($uniqueCode !== null) {
+                $this->database()->execute(
+                    'UPDATE ' . $this->codesTable() . ' SET redemption_id = ?, claimed_at = ?, updated_at = ? WHERE id = ?',
+                    [$redemptionId, $now, $now, $uniqueCode['id']],
+                );
+            }
 
             $offersTable = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
             $this->database()->execute(
@@ -129,5 +132,21 @@ class ClaimOffer extends AbstractRedemptionAction
 
             return new ClaimReceipt($this->hydrateRedemption($redemptionData), $token);
         });
+    }
+
+    /** @return array{id: int|string, code: string} */
+    private function nextFreeCode(int $offerId): array
+    {
+        $sql = 'SELECT id, code FROM ' . $this->codesTable()
+            . ' WHERE offer_id = ? AND redemption_id IS NULL ORDER BY id LIMIT 1';
+        if ($this->driver() !== 'sqlite') {
+            $sql .= ' FOR UPDATE';
+        }
+        $code = $this->database()->fetchOne($sql, [$offerId]);
+        if ($code === false) {
+            throw new CodesExhausted('All codes of this offer have been claimed.');
+        }
+
+        return $code;
     }
 }

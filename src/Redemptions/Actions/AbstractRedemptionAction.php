@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marktic\Offers\Redemptions\Actions;
 
 use Bytic\Actions\Action;
+use Marktic\Offers\Offers\Types\LimitPeriod;
 use Marktic\Offers\Redemptions\Exceptions\OfferNotFound;
 use Marktic\Offers\Utility\OffersModels;
 use Nip\Records\Record;
@@ -101,6 +102,42 @@ abstract class AbstractRedemptionAction extends Action
         }
 
         return $partner;
+    }
+
+    /**
+     * Counts the subject's claims in the current period. Callers that act on the
+     * result must hold the offer lock and ask for current rows with $lock.
+     *
+     * @param array<string, mixed> $offer
+     */
+    protected function claimAllowance(
+        array $offer,
+        string $subjectType,
+        string $subjectId,
+        bool $lock = false,
+    ): ClaimAllowance {
+        $sql = 'SELECT id FROM '
+            . $this->table(OffersModels::REDEMPTIONS, \Marktic\Offers\Redemptions\Models\Redemptions::TABLE)
+            . " WHERE offer_id = ? AND subject_type = ? AND subject_id = ? AND status IN ('claimed', 'redeemed')";
+        $parameters = [$offer['id'], $subjectType, $subjectId];
+
+        $period = LimitPeriod::tryFrom((string) ($offer['limit_period'] ?? ''));
+        $now = new \DateTimeImmutable('now');
+        $timezone = \Marktic\Offers\Utility\PackageConfig::timezone();
+        if ($period !== null) {
+            $sql .= ' AND claimed_at >= ?';
+            $parameters[] = $period->start($now, $timezone)->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+        }
+        if ($lock && $this->driver() !== 'sqlite') {
+            $sql .= ' FOR UPDATE';
+        }
+        $limit = $offer['redemption_limit_per_user'] ?? null;
+
+        return new ClaimAllowance(
+            $limit === null ? null : (int) $limit,
+            count($this->database()->fetchAll($sql, $parameters)),
+            $period?->next($now, $timezone),
+        );
     }
 
     protected function lockRedemption(int $offerId, int $redemptionId): array
@@ -239,6 +276,28 @@ abstract class AbstractRedemptionAction extends Action
         $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
 
         return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
+    }
+
+    protected function codesTable(): string
+    {
+        return $this->table(OffersModels::CODES, \Marktic\Offers\Codes\Models\OfferCodes::TABLE);
+    }
+
+    /** @return ?string The period's value, or null for lifetime. */
+    protected function limitPeriod(mixed $value, ?int $perUserLimit): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        $period = is_string($value) ? LimitPeriod::tryFrom($value) : null;
+        if ($period === null) {
+            throw new \InvalidArgumentException('limit_period must be month, year or null.');
+        }
+        if ($perUserLimit === null) {
+            throw new \InvalidArgumentException('limit_period needs a redemption_limit_per_user.');
+        }
+
+        return $period->value;
     }
 
     protected function table(string $name, string $default): string

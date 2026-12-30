@@ -44,6 +44,7 @@ class UpdateOffer extends AbstractRedemptionAction
             'max_claims',
             'redemption_limit',
             'redemption_limit_per_user',
+            'limit_period',
             'featured',
             'position',
             'eligibility',
@@ -167,6 +168,15 @@ class UpdateOffer extends AbstractRedemptionAction
                         throw new InvalidArgumentException('redemption_limit_per_user must be positive or null.');
                     }
                 }
+            }
+            if (array_key_exists('limit_period', $attributes) || array_key_exists('redemption_limit_per_user', $data)) {
+                $limits = array_replace($current, $data);
+                $data['limit_period'] = $this->limitPeriod(
+                    array_key_exists('limit_period', $attributes)
+                        ? $attributes['limit_period']
+                        : ($limits['redemption_limit_per_user'] === null ? null : $current['limit_period']),
+                    $limits['redemption_limit_per_user'] === null ? null : (int) $limits['redemption_limit_per_user'],
+                );
             }
             foreach (['eligibility', 'metadata'] as $field) {
                 if (array_key_exists($field, $attributes)) {
