@@ -16,7 +16,8 @@ trait RedemptionsControllerTrait
 
     public function index()
     {
-        $items = (new ListRedemptions())->handle();
+        $tenant = $this->getOffersTenantFromRequest();
+        $items = (new ListRedemptions())->handle($tenant !== null ? ['tenant' => $tenant] : []);
         $this->payload()->set('items', $items);
         $this->payload()->setView('index');
 

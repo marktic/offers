@@ -8,6 +8,7 @@ use Bytic\Actions\Action;
 use Marktic\Offers\Redemptions\Exceptions\OfferNotFound;
 use Marktic\Offers\Utility\OffersModels;
 use Nip\Records\Record;
+use mysqli;
 use PDO;
 use RuntimeException;
 use Throwable;
@@ -16,7 +17,7 @@ abstract class AbstractRedemptionAction extends Action
 {
     private ?RedemptionConnection $database = null;
 
-    public function __construct(protected ?PDO $connection = null)
+    public function __construct(protected PDO|mysqli|null $connection = null)
     {
     }
 
@@ -189,12 +190,46 @@ abstract class AbstractRedemptionAction extends Action
     {
         unset($redemption['token_hash']);
 
-        return new \Marktic\Offers\Redemptions\Models\Redemption($redemption);
+        return $this->newRecord(\Marktic\Offers\Utility\OffersModels::redemptions(), $redemption);
     }
 
     protected function hydrateOffer(array $offer): \Marktic\Offers\Offers\Models\Offer
     {
-        return new \Marktic\Offers\Offers\Models\Offer($offer);
+        return $this->newRecord(\Marktic\Offers\Utility\OffersModels::offers(), $offer);
+    }
+
+    /** Build the record with the model class of the configured repository, so host classes are honoured. */
+    private function newRecord(\Nip\Records\RecordManager $repository, array $data): Record
+    {
+        $class = $repository->getModel();
+        $record = new $class($data);
+        $record->setManager($repository);
+
+        return $record;
+    }
+
+    /** A slug made from the name gets a number when it is taken; one chosen by the caller is refused. */
+    protected function availableSlug(
+        string $slug,
+        bool $chosen,
+        ?string $tenantType,
+        int|string|null $tenantId,
+        int $exceptId = 0,
+    ): string {
+        $table = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
+        $sql = 'SELECT id FROM ' . $table . ' WHERE slug = ? AND id <> ? AND ';
+        $sql .= $tenantType === null ? 'tenant IS NULL AND tenant_id IS NULL' : 'tenant = ? AND tenant_id = ?';
+        $scope = $tenantType === null ? [$exceptId] : [$exceptId, $tenantType, $tenantId];
+
+        $candidate = $slug;
+        for ($suffix = 2; $this->database()->fetchOne($sql, [$candidate, ...$scope]) !== false; ++$suffix) {
+            if ($chosen) {
+                throw new \InvalidArgumentException('The offer slug is already in use.');
+            }
+            $candidate = rtrim(substr($slug, 0, 250 - strlen((string) $suffix)), '-') . '-' . $suffix;
+        }
+
+        return $candidate;
     }
 
     protected function uuid(): string

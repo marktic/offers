@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace Marktic\Offers\AbstractBase\Models;
 
+use Nip\I18n\Translatable\HasTranslations;
 use Nip\Records\RecordManager;
 use Nip\Records\Relations\HasAndBelongsToMany;
 use Marktic\Offers\AbstractBase\Models\Relations\TimestampedHasAndBelongsToMany;
 
 abstract class OffersRepository extends RecordManager
 {
+    use HasTranslations;
+
+    protected function getTranslateRoot(): string
+    {
+        return $this->getController();
+    }
+
     protected function configuredTable(string $name, string $table): string
     {
         return \Marktic\Offers\Utility\PackageConfig::tableName($name, $table) ?? $table;

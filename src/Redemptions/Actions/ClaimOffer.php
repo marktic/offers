@@ -13,6 +13,8 @@ use Marktic\Offers\Redemptions\Exceptions\ClaimLimitReached;
 use Marktic\Offers\Redemptions\Exceptions\EligibilityDenied;
 use Marktic\Offers\Redemptions\Exceptions\RedemptionStateException;
 use Marktic\Offers\Utility\OffersModels;
+use Nip\Records\Record;
+use mysqli;
 use PDO;
 
 class ClaimOffer extends AbstractRedemptionAction
@@ -20,7 +22,7 @@ class ClaimOffer extends AbstractRedemptionAction
     private EligibilityPolicyInterface $eligibilityPolicy;
 
     public function __construct(
-        ?PDO $connection = null,
+        PDO|mysqli|null $connection = null,
         ?EligibilityPolicyInterface $eligibilityPolicy = null,
     ) {
         parent::__construct($connection);
@@ -32,16 +34,17 @@ class ClaimOffer extends AbstractRedemptionAction
         string $subjectType,
         string $subjectId,
         array $context = [],
+        ?Record $tenant = null,
     ): ClaimReceipt {
         if ($offerId < 1) {
             throw new \InvalidArgumentException('offerId must be positive.');
         }
         $this->assertSubject($subjectType, $subjectId);
 
-        return $this->transaction(function () use ($offerId, $subjectType, $subjectId, $context): ClaimReceipt {
+        return $this->transaction(function () use ($offerId, $subjectType, $subjectId, $context, $tenant): ClaimReceipt {
             // This locking read is the first database read in the transaction; limits come from its current row.
-            $offer = $this->lockOffer($offerId);
-            $this->lockPartner((int) $offer['partner_id']);
+            $offer = $this->lockOffer($offerId, $tenant);
+            $this->lockPartner((int) $offer['partner_id'], $tenant);
             $this->assertOfferAvailable($offer);
 
             $eligibility = json_decode((string) ($offer['eligibility'] ?? ''), true);
@@ -124,7 +127,7 @@ class ClaimOffer extends AbstractRedemptionAction
             $redemptionData['id'] = $redemptionId;
             unset($redemptionData['token_hash']);
 
-            return new ClaimReceipt(new \Marktic\Offers\Redemptions\Models\Redemption($redemptionData), $token);
+            return new ClaimReceipt($this->hydrateRedemption($redemptionData), $token);
         });
     }
 }

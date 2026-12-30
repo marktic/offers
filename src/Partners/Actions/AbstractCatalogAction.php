@@ -7,8 +7,6 @@ namespace Marktic\Offers\Partners\Actions;
 use InvalidArgumentException;
 use Nip\Records\Record;
 use Marktic\Offers\Redemptions\Actions\AbstractRedemptionAction;
-use PDO;
-use PDOStatement;
 use RuntimeException;
 
 abstract class AbstractCatalogAction extends AbstractRedemptionAction
@@ -43,7 +41,7 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
             if ($data !== []) {
                 $data['updated_at'] = $this->now();
                 $sets = array_map(static fn (string $field): string => $field . ' = ?', array_keys($data));
-                $this->executeStatement(
+                $this->database()->execute(
                     'UPDATE ' . $this->catalogTable() . ' SET ' . implode(', ', $sets) . ' WHERE id = ?',
                     [...array_values($data), $id],
                 );
@@ -88,7 +86,7 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
             . ' ORDER BY id ASC LIMIT ' . $limit . ' OFFSET ' . $offset;
         $class = $this->modelClass();
 
-        return array_map(static fn (array $row): object => new $class($row), $this->executeStatement($sql, $values)->fetchAll(PDO::FETCH_ASSOC));
+        return array_map(static fn (array $row): object => new $class($row), $this->database()->fetchAll($sql, $values));
     }
 
     private function validateAttributes(array $attributes): array
@@ -230,7 +228,7 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
     {
         $table = $this->catalogTable();
         if ($this->driver() === 'sqlite') {
-            $this->executeStatement('UPDATE ' . $table . ' SET id = id WHERE id = ?', [$id]);
+            $this->database()->execute('UPDATE ' . $table . ' SET id = id WHERE id = ?', [$id]);
         } elseif (!in_array($this->driver(), ['mysql', 'pgsql'], true)) {
             throw new RuntimeException('Catalog locking is supported only with MySQL, PostgreSQL, or SQLite.');
         }
@@ -259,20 +257,8 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         }
     }
 
-    private function executeStatement(string $sql, array $parameters): PDOStatement
-    {
-        $statement = $this->database()->execute($sql, $parameters);
-        if (!$statement instanceof PDOStatement || $statement->errorCode() !== '00000') {
-            throw new RuntimeException('Unable to execute ' . $this->entityName() . ' database operation.');
-        }
-
-        return $statement;
-    }
-
     private function fetchRow(string $sql, array $parameters): array|false
     {
-        $row = $this->executeStatement($sql, $parameters)->fetch(PDO::FETCH_ASSOC);
-
-        return is_array($row) ? $row : false;
+        return $this->database()->fetchOne($sql, $parameters);
     }
 }

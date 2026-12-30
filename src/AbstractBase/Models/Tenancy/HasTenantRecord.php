@@ -13,8 +13,9 @@ trait HasTenantRecord
 
     public function populateFromTenant(Record $record): static
     {
-        $this->tenant_id = $record->id;
-        $this->tenant = $record->getManager()->getMorphName();
+        // set() also writes the record attributes; assigning the declared properties alone is never persisted.
+        $this->set('tenant_id', $record->id);
+        $this->set('tenant', $record->getManager()->getMorphName());
 
         return $this;
     }

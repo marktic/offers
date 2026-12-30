@@ -43,35 +43,26 @@ in `logos`.
 ## Host-specific records and repositories
 
 The package's model and repository classes use public traits containing their
-behavior. To customize a record, define a host class extending
-`OffersRecord` and use the matching model trait. To customize its repository,
-extend `OffersRepository` and use the matching repository trait. For example:
+behavior. To customize a record or a repository, extend the package class; the
+package's actions return and expect its own `Offer` and `Redemption` types. For
+example:
 
 ```php
 namespace App\Offers\Models;
 
-use Marktic\Offers\AbstractBase\Models\OffersRecord;
-use Marktic\Offers\AbstractBase\Models\OffersRepository;
-use Marktic\Offers\Offers\Models\Traits\OfferTrait;
-use Marktic\Offers\Offers\Models\Traits\OffersTrait;
-use ByTIC\MediaLibrary\HasMedia\Interfaces\HasMedia;
-
-class Offer extends OffersRecord implements HasMedia
+class Offer extends \Marktic\Offers\Offers\Models\Offer
 {
-    use OfferTrait;
 }
 
-class Offers extends OffersRepository
+class Offers extends \Marktic\Offers\Offers\Models\Offers
 {
-    use OffersTrait;
 }
 ```
 
-Define the corresponding repository with `OffersTrait` and map it in
-`config/mkt_offers.php` under `OffersModels::OFFERS`. Apply the same pattern to
+Map the repository in `config/mkt_offers.php` under `OffersModels::OFFERS`; its
+record class is found in the same namespace. Apply the same pattern to
 `Category`/`Categories`, `Partner`/`Partners`, and `Redemption`/`Redemptions`.
-Custom offer and partner records should also implement MediaLibrary's `HasMedia`
-interface. Repository relations resolve the configured repositories, so map
+Repository relations resolve the configured repositories, so map
 all customized repositories when customizing related model classes.
 
 ## Tenant-scoped catalogs
@@ -102,6 +93,21 @@ $offers = (new ListAvailableOffers())->handle([
 
 Records expose `populateFromTenant($tenantRecord)` and a `Tenant` morph
 relation. Their repositories also support the `tenant` record filter.
+
+Admin controllers return the owner from `getOffersTenantFromRequest()`. The
+admin lists, forms and record access are then limited to that tenant. It returns
+`null` by default, which leaves them unscoped, so a host with more than one
+tenant must override it:
+
+```php
+protected function getOffersTenantFromRequest(): ?Record
+{
+    return $this->getOrganizer();
+}
+```
+
+Pass the same record as the last argument of `ClaimOffer::handle()` to refuse
+offers of other tenants, and as the `tenant` filter of `ListRedemptions`.
 
 Administrative routes and media upload endpoints must be protected by the
 host's authentication, authorization and request-forgery protections. Resolve
@@ -254,6 +260,16 @@ admin views and redemption actions to authorized callers; package actions are
 not a substitute for host access control. The views use the host's
 template/view environment and translation service.
 
+The admin offer form shows the eligibility rules as JSON. To offer your own
+fields, extend `Bundle\Admin\Forms\Offers\DetailsForm`, override
+`addEligibilityElements()` and `eligibilityRules()`, and return the class from
+your controller.
+
+## Database connection
+
+Actions use the configured host connection, or the one passed to their
+constructor. Both `PDO` and the `mysqli` handle of `bytic/database` work.
+
 ## Tests
 
 Install development dependencies and run the focused PHPUnit suite:
@@ -261,6 +277,14 @@ Install development dependencies and run the focused PHPUnit suite:
 ```bash
 composer install
 composer test
+```
+
+The suite runs on in-memory SQLite and skips the form tests, which need MySQL.
+To run everything on MySQL, create an `offers_test` database on a disposable
+local server where `root` has no password. Its tables are dropped:
+
+```bash
+OFFERS_TEST_MYSQL_SOCKET=/path/to/mysqld.sock composer test
 ```
 
 ## License

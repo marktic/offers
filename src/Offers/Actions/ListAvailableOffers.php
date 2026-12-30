@@ -104,9 +104,9 @@ class ListAvailableOffers extends AbstractRedemptionAction
         $partners = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
         $sql = 'SELECT o.* FROM ' . $offers . ' o INNER JOIN ' . $partners . ' p ON p.id = o.partner_id'
             . ' WHERE ' . implode(' AND ', $conditions)
-            . ' ORDER BY o.featured DESC, o.position ASC, o.name ASC LIMIT ? OFFSET ?';
-        $rows = $this->database()->fetchAll($sql, [...$parameters, $perPage, ($page - 1) * $perPage]);
+            . ' ORDER BY o.featured DESC, o.position ASC, o.name ASC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage);
+        $rows = $this->database()->fetchAll($sql, $parameters);
 
-        return array_map(static fn (array $row): Offer => new Offer($row), $rows);
+        return array_map(fn (array $row): Offer => $this->hydrateOffer($row), $rows);
     }
 }

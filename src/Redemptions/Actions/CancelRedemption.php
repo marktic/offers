@@ -7,11 +7,12 @@ namespace Marktic\Offers\Redemptions\Actions;
 use Marktic\Offers\Offers\Types\RedemptionStatus;
 use Marktic\Offers\Redemptions\Exceptions\RedemptionStateException;
 use Marktic\Offers\Utility\OffersModels;
+use mysqli;
 use PDO;
 
 class CancelRedemption extends AbstractRedemptionAction
 {
-    public function __construct(?PDO $connection = null)
+    public function __construct(PDO|mysqli|null $connection = null)
     {
         parent::__construct($connection);
     }

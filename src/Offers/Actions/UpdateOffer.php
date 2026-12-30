@@ -78,6 +78,16 @@ class UpdateOffer extends AbstractRedemptionAction
                 $data['slug'] = $this->slug((string) ($attributes['slug'] ?? $attributes['name']));
             }
 
+            if (isset($data['slug'])) {
+                $data['slug'] = $this->availableSlug(
+                    $data['slug'],
+                    isset($attributes['slug']),
+                    $tenantType,
+                    $tenantId,
+                    $id,
+                );
+            }
+
             $partnerId = isset($attributes['partner_id'])
                 ? filter_var($attributes['partner_id'], FILTER_VALIDATE_INT)
                 : (int) $current['partner_id'];
@@ -220,7 +230,7 @@ class UpdateOffer extends AbstractRedemptionAction
 
             $updated = array_replace($current, $data, ['updated_at' => $data['updated_at'] ?? $current['updated_at']]);
 
-            return new Offer($updated);
+            return $this->hydrateOffer($updated);
         });
     }
 

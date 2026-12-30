@@ -18,7 +18,7 @@ abstract class AbstractCategoryAction extends AbstractCatalogAction
 
     protected function modelClass(): string
     {
-        return Category::class;
+        return OffersModels::categories()->getModel();
     }
 
     protected function entityName(): string

@@ -35,7 +35,7 @@ class PublishOffer extends AbstractRedemptionAction
             $offer['status'] = OfferStatus::Published->value;
             $offer['updated_at'] = $now;
 
-            return new \Marktic\Offers\Offers\Models\Offer($offer);
+            return $this->hydrateOffer($offer);
         });
     }
 }

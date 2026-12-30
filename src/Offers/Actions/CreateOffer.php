@@ -170,6 +170,8 @@ class CreateOffer extends AbstractRedemptionAction
                 $tenant?->id,
             );
 
+            $slug = $this->availableSlug($slug, isset($attributes['slug']), $tenant?->getManager()->getMorphName(), $tenant?->id);
+
             $now = $this->now();
             $offerData = [
                 'uuid' => $this->uuid(),
@@ -221,7 +223,7 @@ class CreateOffer extends AbstractRedemptionAction
                 );
             }
 
-            return new Offer(['id' => $offerId] + $offerData);
+            return $this->hydrateOffer(['id' => $offerId] + $offerData);
         });
     }
 

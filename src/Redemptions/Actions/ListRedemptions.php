@@ -7,16 +7,17 @@ namespace Marktic\Offers\Redemptions\Actions;
 use InvalidArgumentException;
 use Marktic\Offers\Offers\Types\RedemptionStatus;
 use Marktic\Offers\Utility\OffersModels;
+use Nip\Records\Record;
 
 class ListRedemptions extends AbstractRedemptionAction
 {
     /**
-     * @param array{offer_id?: int, subject_type?: string, subject_id?: string, status?: string, page?: int, per_page?: int} $filters
+     * @param array{tenant?: \Nip\Records\Record, offer_id?: int, subject_type?: string, subject_id?: string, status?: string, page?: int, per_page?: int} $filters
      * @return list<\Marktic\Offers\Redemptions\Models\Redemption>
      */
     public function handle(array $filters = []): array
     {
-        $allowed = ['offer_id', 'subject_type', 'subject_id', 'status', 'page', 'per_page'];
+        $allowed = ['tenant', 'offer_id', 'subject_type', 'subject_id', 'status', 'page', 'per_page'];
         if (array_diff(array_keys($filters), $allowed) !== []) {
             throw new InvalidArgumentException('Unsupported redemption list filter.');
         }
@@ -26,6 +27,16 @@ class ListRedemptions extends AbstractRedemptionAction
 
         $conditions = [];
         $parameters = [];
+        if (array_key_exists('tenant', $filters)) {
+            $tenant = $filters['tenant'];
+            if (!$tenant instanceof Record || (int) $tenant->id < 1) {
+                throw new InvalidArgumentException('tenant must be a host record.');
+            }
+            $offers = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
+            $conditions[] = 'offer_id IN (SELECT id FROM ' . $offers . ' WHERE tenant = ? AND tenant_id = ?)';
+            $parameters[] = $tenant->getManager()->getMorphName();
+            $parameters[] = $tenant->id;
+        }
         if (isset($filters['offer_id'])) {
             $offerId = filter_var($filters['offer_id'], FILTER_VALIDATE_INT);
             if ($offerId === false || $offerId < 1) {
@@ -59,8 +70,8 @@ class ListRedemptions extends AbstractRedemptionAction
         $rows = $this->database()->fetchAll(
             'SELECT id, uuid, offer_id, subject_type, subject_id, code, status, claimed_at, redeemed_at, '
             . 'cancelled_at, expires_at, metadata, created_at, updated_at FROM ' . $redemptions
-            . $where . ' ORDER BY claimed_at DESC LIMIT ? OFFSET ?',
-            [...$parameters, $perPage, ($page - 1) * $perPage],
+            . $where . ' ORDER BY claimed_at DESC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage),
+            $parameters,
         );
 
         return array_map(
