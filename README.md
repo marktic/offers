@@ -36,9 +36,19 @@ this configuration using the host's configuration conventions. The provider
 registers package translations and migrations when migrations are enabled.
 Run those migrations and MediaLibrary's migrations with the host's Phinx
 runner. Configure MediaLibrary's filesystem disk, image driver and host asset
-URLs before enabling uploads. The package stores offer covers and gallery
-images in MediaLibrary's `covers` and `images` collections, and partner logos
-in `logos`.
+URLs before enabling uploads.
+
+All images are kept in MediaLibrary: offer covers and gallery images in the
+`covers` and `images` collections, partner logos in `logos`. Covers and gallery
+images must be at least 640 × 360 px and get a `thumb` cropped to that size.
+Logos can have any size and shape, whatever minimum the host configures; their
+`thumb` fits within 400 × 400 px. Override `registerMediaCollections()` and
+`registerMediaConversions()` on the record to change this.
+
+The admin edit pages include the upload panels. Mount their actions with the
+`Bundle\Admin\Controllers\Async` traits. They need the same
+`getOffersTenantFromRequest()` as the admin controllers, so that images can't be
+uploaded to another tenant's records.
 
 ## Host-specific records and repositories
 

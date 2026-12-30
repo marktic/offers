@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3279f5672bc8e06421779b5ce9203e5f",
+    "content-hash": "158313dd05887cd80003b8a0bd7e315c",
     "packages": [
         {
             "name": "brick/math",
@@ -864,6 +864,77 @@
                 "source": "https://github.com/bytic/dotenv/tree/4.0.7"
             },
             "time": "2026-11-22T20:38:21+00:00"
+        },
+        {
+            "name": "bytic/event-dispatcher",
+            "version": "2.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bytic/event-dispatcher.git",
+                "reference": "450d5dd4fc64521331b532b029520de4fd547562"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bytic/event-dispatcher/zipball/450d5dd4fc64521331b532b029520de4fd547562",
+                "reference": "450d5dd4fc64521331b532b029520de4fd547562",
+                "shasum": ""
+            },
+            "require": {
+                "bytic/package-base": "^1.0",
+                "bytic/utility": "^1.0",
+                "fig/event-dispatcher-util": "^1.0",
+                "php": "^7.2 || ^8.0",
+                "psr/event-dispatcher": "^1.0 || ^2.0",
+                "symfony/event-dispatcher": "^5.0 || ^6.0 || ^7.0",
+                "symfony/finder": "^5.0 || ^6.0 || ^7.0"
+            },
+            "provide": {
+                "psr/event-dispatcher-implementation": "1.0",
+                "symfony/event-dispatcher-implementation": "2.0"
+            },
+            "require-dev": {
+                "bytic/cache": "^1.0 || ^2.0",
+                "bytic/config": "^1.0 || ^2.0",
+                "bytic/container": "^1.0 || ^2.0",
+                "bytic/phpqaconfig": "^1.0",
+                "bytic/phpqatools": "^1.0",
+                "bytic/queue": "^1.0 || ^2.0",
+                "league/event": "^2.0|^3.0",
+                "queue-interop/queue-interop": "^0.7 || ^0.8"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "src/functions/helpers.php"
+                ],
+                "psr-4": {
+                    "ByTIC\\EventDispatcher\\": "src"
+                },
+                "classmap": [
+                    "legacy"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Gabriel Solomon",
+                    "email": "hello@gabrielsolomon.ro"
+                }
+            ],
+            "description": "ByTIC Events package.",
+            "keywords": [
+                "events",
+                "psr",
+                "psr-14"
+            ],
+            "support": {
+                "issues": "https://github.com/bytic/event-dispatcher/issues",
+                "source": "https://github.com/bytic/event-dispatcher/tree/2.0.1"
+            },
+            "time": "2025-04-05T20:13:13+00:00"
         },
         {
             "name": "bytic/filesystem",
@@ -2771,6 +2842,67 @@
                 "source": "https://github.com/ezyang/htmlpurifier/tree/v4.19.1"
             },
             "time": "2026-09-15T15:42:51+00:00"
+        },
+        {
+            "name": "fig/event-dispatcher-util",
+            "version": "1.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/event-dispatcher-util.git",
+                "reference": "d413d55d81a08d83bd3ae44b1b3143d721005513"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/event-dispatcher-util/zipball/d413d55d81a08d83bd3ae44b1b3143d721005513",
+                "reference": "d413d55d81a08d83bd3ae44b1b3143d721005513",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.1",
+                "psr/event-dispatcher": "^1.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^10.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Fig\\EventDispatcher\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                },
+                {
+                    "name": "Larry Garfield",
+                    "email": "larry@garfieldtech.com",
+                    "homepage": "https://www.garfieldtech.com/",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Useful utility classes and traits for implementing the PSR events standard",
+            "homepage": "https://github.com/php-fig/event-dispatcher-util",
+            "keywords": [
+                "events",
+                "psr-14"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/event-dispatcher-util/issues",
+                "source": "https://github.com/php-fig/event-dispatcher-util/tree/1.4.0"
+            },
+            "funding": [
+                {
+                    "url": "https://opencollective.com/php-fig",
+                    "type": "open_collective"
+                }
+            ],
+            "time": "2026-07-01T15:44:25+00:00"
         },
         {
             "name": "filp/whoops",

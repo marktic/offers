@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marktic\Offers\Bundle\Admin\Controllers\Async;
 
 use ByTIC\MediaLibraryModule\Application\Modules\AbstractModule\Controllers\Traits\HasMediaAsyncTrait;
+use Marktic\Offers\Bundle\Admin\Controllers\HasOffersTenantTrait;
 
 /**
  * The host must implement assertMediaRequestProtected() using its authenticated
@@ -13,6 +14,7 @@ use ByTIC\MediaLibraryModule\Application\Modules\AbstractModule\Controllers\Trai
  */
 trait HasProtectedMediaAsyncTrait
 {
+    use HasOffersTenantTrait;
     use HasMediaAsyncTrait {
         uploadAttachment as private performUploadAttachment;
         uploadCover as private performUploadCover;

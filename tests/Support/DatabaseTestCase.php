@@ -57,7 +57,7 @@ abstract class DatabaseTestCase extends TestCase
         $this->database = new RedemptionConnection($this->connection);
     }
 
-    /** Repositories are shared between tests and keep the first connection they get. */
+    /** Repositories are shared between tests and keep their connection and loaded records. */
     private function useHostConnection(Connection $connection): void
     {
         $container = Container::getInstance();
@@ -80,6 +80,7 @@ abstract class DatabaseTestCase extends TestCase
         ];
         foreach ($repositories as $repository) {
             $repository->setDB($connection);
+            $repository->getRegistry()->clear();
         }
     }
 
@@ -145,7 +146,11 @@ abstract class DatabaseTestCase extends TestCase
             $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
         }
 
-        foreach (glob(dirname(__DIR__, 2) . '/database/migrations/*.php') as $file) {
+        $files = glob(dirname(__DIR__, 2) . '/database/migrations/*.php');
+        if ($adapterName === 'mysql') {
+            array_push($files, ...glob(dirname(__DIR__, 2) . '/vendor/bytic/medialibrary/migrations/*.php'));
+        }
+        foreach ($files as $file) {
             require_once $file;
             $name = str_replace(' ', '', ucwords(str_replace('_', ' ', substr(basename($file, '.php'), 15))));
             $migration = new $name('test', (int) basename($file));

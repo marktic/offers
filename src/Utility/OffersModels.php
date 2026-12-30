@@ -10,6 +10,7 @@ use Marktic\Offers\Offers\Models\Offers;
 use Marktic\Offers\OffersServiceProvider;
 use Marktic\Offers\Partners\Models\Partners;
 use Marktic\Offers\Redemptions\Models\Redemptions;
+use Nip\Records\Locator\ModelLocator;
 use Nip\Records\RecordManager;
 
 class OffersModels extends ModelFinder
@@ -40,6 +41,15 @@ class OffersModels extends ModelFinder
     public static function categories(): Categories|RecordManager
     {
         return static::getModels(self::CATEGORIES, Categories::class);
+    }
+
+    protected static function getModels(string $type, string $default)
+    {
+        $repository = parent::getModels($type, $default);
+        // Morph relations, such as MediaLibrary's, find the repository by this name.
+        ModelLocator::set($repository->getMorphName(), $repository);
+
+        return $repository;
     }
 
     protected static function packageName(): string

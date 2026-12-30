@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marktic\Offers\Partners\Models\Traits;
 
 use ByTIC\MediaLibrary\HasMedia\HasMediaTrait;
+use ByTIC\MediaLibrary\MediaRepository\MediaRepository;
 use Marktic\Offers\AbstractBase\Models\Tenancy\HasTenantRecord;
 use Marktic\Offers\Utility\OffersModels;
 use Marktic\Offers\Partners\Types\PartnerStatus;
@@ -99,9 +100,16 @@ trait PartnerTrait
     public function registerMediaConversions(): void
     {
         $this->addMediaConversion('thumb')
-            ->width(400)
-            ->height(400)
-            ->performOnCollections('logos');
+            ->performOnCollections('logos')
+            ->scaleDown(400, 400);
+    }
+
+    /** Logos come in any shape, so the host's minimum image size does not apply to them. */
+    public function registerMediaCollections(MediaRepository $mediaRepository): void
+    {
+        $constraint = $mediaRepository->getCollection('logos')->getConstraint();
+        $constraint->minWidth = null;
+        $constraint->minHeight = null;
     }
 
     public function isActive(): bool
@@ -111,18 +119,7 @@ trait PartnerTrait
 
     public function getLogoUrl(): ?string
     {
-        if ($this->hasLogo()) {
-            return $this->getLogo()->getFullUrl('thumb');
-        }
-
-        $metadata = $this->metadata;
-        if (is_string($metadata)) {
-            $metadata = json_decode($metadata, true);
-        }
-
-        return is_array($metadata) && is_string($metadata['logo'] ?? null)
-            ? $metadata['logo']
-            : null;
+        return $this->hasLogo() ? $this->getLogo()->getFullUrl('thumb') : null;
     }
 
     private static function catalogString(mixed $value, string $field, int $maxLength, bool $nullable): ?string

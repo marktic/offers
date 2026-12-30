@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marktic\Offers\Offers\Models\Traits;
 
 use ByTIC\MediaLibrary\HasMedia\HasMediaTrait;
+use ByTIC\MediaLibrary\MediaRepository\MediaRepository;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -22,9 +23,17 @@ trait OfferTrait
     public function registerMediaConversions(): void
     {
         $this->addMediaConversion('thumb')
-            ->width(640)
-            ->height(480)
-            ->performOnCollections('covers', 'images');
+            ->performOnCollections('covers', 'images')
+            ->fit(640, 360);
+    }
+
+    public function registerMediaCollections(MediaRepository $mediaRepository): void
+    {
+        foreach (['covers', 'images'] as $collection) {
+            $constraint = $mediaRepository->getCollection($collection)->getConstraint();
+            $constraint->minWidth = 640;
+            $constraint->minHeight = 360;
+        }
     }
 
     public function isPublished(): bool
