@@ -7,8 +7,8 @@ namespace Marktic\Offers\Tests\Tenancy;
 use Marktic\Offers\Categories\Models\Category;
 use Marktic\Offers\Offers\Models\Offer;
 use Marktic\Offers\Partners\Models\Partner;
+use Marktic\Offers\Tests\Support\TenantRecordManager;
 use Nip\Records\Record;
-use Nip\Records\RecordManager;
 use PHPUnit\Framework\TestCase;
 
 final class TenantRecordTest extends TestCase
@@ -24,14 +24,9 @@ final class TenantRecordTest extends TestCase
 
             self::assertSame(42, $record->tenant_id);
             self::assertSame('host-site', $record->tenant);
+            // Only attributes are written to the database.
+            self::assertSame(42, $record->getAttribute('tenant_id'));
+            self::assertSame('host-site', $record->getAttribute('tenant'));
         }
-    }
-}
-
-final class TenantRecordManager extends RecordManager
-{
-    public function getMorphName(): string
-    {
-        return 'host-site';
     }
 }

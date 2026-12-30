@@ -28,7 +28,7 @@ class ArchiveOffer extends AbstractRedemptionAction
             $offer['status'] = OfferStatus::Archived->value;
             $offer['updated_at'] = $now;
 
-            return new \Marktic\Offers\Offers\Models\Offer($offer);
+            return $this->hydrateOffer($offer);
         });
     }
 }

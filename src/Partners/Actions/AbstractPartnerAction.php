@@ -17,7 +17,7 @@ abstract class AbstractPartnerAction extends AbstractCatalogAction
 
     protected function modelClass(): string
     {
-        return Partner::class;
+        return OffersModels::partners()->getModel();
     }
 
     protected function entityName(): string

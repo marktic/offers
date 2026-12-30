@@ -36,42 +36,43 @@ this configuration using the host's configuration conventions. The provider
 registers package translations and migrations when migrations are enabled.
 Run those migrations and MediaLibrary's migrations with the host's Phinx
 runner. Configure MediaLibrary's filesystem disk, image driver and host asset
-URLs before enabling uploads. The package stores offer covers and gallery
-images in MediaLibrary's `covers` and `images` collections, and partner logos
-in `logos`.
+URLs before enabling uploads.
+
+All images are kept in MediaLibrary: offer covers and gallery images in the
+`covers` and `images` collections, partner logos in `logos`. Covers and gallery
+images must be at least 640 × 360 px and get a `thumb` cropped to that size.
+Logos can have any size and shape, whatever minimum the host configures; their
+`thumb` fits within 400 × 400 px. Override `registerMediaCollections()` and
+`registerMediaConversions()` on the record to change this.
+
+The admin edit pages include the upload panels. Mount their actions with the
+`Bundle\Admin\Controllers\Async` traits. They need the same
+`getOffersTenantFromRequest()` as the admin controllers, so that images can't be
+uploaded to another tenant's records.
 
 ## Host-specific records and repositories
 
 The package's model and repository classes use public traits containing their
-behavior. To customize a record, define a host class extending
-`OffersRecord` and use the matching model trait. To customize its repository,
-extend `OffersRepository` and use the matching repository trait. For example:
+behavior. To customize a record or a repository, extend the package class; the
+package's actions return and expect its own `Offer` and `Redemption` types. For
+example:
 
 ```php
 namespace App\Offers\Models;
 
-use Marktic\Offers\AbstractBase\Models\OffersRecord;
-use Marktic\Offers\AbstractBase\Models\OffersRepository;
-use Marktic\Offers\Offers\Models\Traits\OfferTrait;
-use Marktic\Offers\Offers\Models\Traits\OffersTrait;
-use ByTIC\MediaLibrary\HasMedia\Interfaces\HasMedia;
-
-class Offer extends OffersRecord implements HasMedia
+class Offer extends \Marktic\Offers\Offers\Models\Offer
 {
-    use OfferTrait;
 }
 
-class Offers extends OffersRepository
+class Offers extends \Marktic\Offers\Offers\Models\Offers
 {
-    use OffersTrait;
 }
 ```
 
-Define the corresponding repository with `OffersTrait` and map it in
-`config/mkt_offers.php` under `OffersModels::OFFERS`. Apply the same pattern to
+Map the repository in `config/mkt_offers.php` under `OffersModels::OFFERS`; its
+record class is found in the same namespace. Apply the same pattern to
 `Category`/`Categories`, `Partner`/`Partners`, and `Redemption`/`Redemptions`.
-Custom offer and partner records should also implement MediaLibrary's `HasMedia`
-interface. Repository relations resolve the configured repositories, so map
+Repository relations resolve the configured repositories, so map
 all customized repositories when customizing related model classes.
 
 ## Tenant-scoped catalogs
@@ -103,6 +104,21 @@ $offers = (new ListAvailableOffers())->handle([
 Records expose `populateFromTenant($tenantRecord)` and a `Tenant` morph
 relation. Their repositories also support the `tenant` record filter.
 
+Admin controllers return the owner from `getOffersTenantFromRequest()`. The
+admin lists, forms and record access are then limited to that tenant. It returns
+`null` by default, which leaves them unscoped, so a host with more than one
+tenant must override it:
+
+```php
+protected function getOffersTenantFromRequest(): ?Record
+{
+    return $this->getOrganizer();
+}
+```
+
+Pass the same record as the last argument of `ClaimOffer::handle()` to refuse
+offers of other tenants, and as the `tenant` filter of `ListRedemptions`.
+
 Administrative routes and media upload endpoints must be protected by the
 host's authentication, authorization and request-forgery protections. Resolve
 the redemption subject on the server, and check eligibility before disclosing
@@ -120,8 +136,8 @@ Partner 1 ─── * Offer * ─── * OfferCategory
 ```
 
 The package owns `mkt_offers_partners`, `mkt_offers_offers`,
-`mkt_offers_categories`, `mkt_offers_offers_categories`, and
-`mkt_offers_redemptions` by default. Table names can be overridden in package
+`mkt_offers_categories`, `mkt_offers_offers_categories`, `mkt_offers_codes`,
+and `mkt_offers_redemptions` by default. Table names can be overridden in package
 configuration. Offers retain their redemption history: deletion is refused
 once any redemption exists, so archive those offers instead.
 
@@ -163,7 +179,7 @@ $offer = (new CreateOffer())->handle([
 $offer = (new PublishOffer())->handle($offer->id);
 ```
 
-Supported built-in types are `discount_code`, `discount_link`, `voucher`,
+Supported built-in types are `discount_code`, `unique_code`, `discount_link`, `voucher`,
 `free_product`, `free_service`, `special_price`, `membership_card`, and
 `exclusive_access`. Register application-specific types during application
 boot; an optional callback validates their attributes:
@@ -205,6 +221,40 @@ Offer and partner models integrate with MediaLibrary. Upload fields should use
 the module's media components and the collection names above; render image
 conversion `thumb` for offer cards. Configure your application's fallback
 image in its views.
+
+## Claim limits
+
+`redemption_limit_per_user` is how many times one subject can claim an offer;
+`null` is unlimited. `limit_period` says when the count starts again: `month`,
+`year`, or `null` for the lifetime of the offer. Months and years are calendar
+periods in the `timezone` of `config/mkt_offers.php`, or PHP's default timezone.
+`max_claims` limits the claims of all subjects together.
+
+`GetClaimAllowance` tells how many claims a subject has left and when the count
+starts again, to show before claiming. `ClaimOffer` enforces the limit.
+
+A shared `discount_code` can be used again at the partner once it was seen, so
+these limits only hold for `unique_code` and `voucher` offers.
+
+## Unique codes
+
+A `unique_code` offer has its own list of codes. Each claim takes the next free
+one, and the offer is not listed as available when there are none left.
+
+```php
+use Marktic\Offers\Codes\Actions\AddOfferCodes;
+use Marktic\Offers\Codes\CodeList;
+
+$result = (new AddOfferCodes())->handle($offer->id, CodeList::fromText($pasted), $tenantRecord);
+// or CodeList::fromCsv($fileContents), which reads the first column
+$result->added;
+$result->skipped; // repeated, or already on the offer
+```
+
+`CountOfferCodes` returns the total, claimed and free codes. `RemoveOfferCodes`
+only removes free codes. A claimed code has been seen, so its claim can't be
+cancelled. Restrict these actions to administrators, and don't show codes to
+anyone else.
 
 ## Eligibility and redemptions
 
@@ -254,6 +304,16 @@ admin views and redemption actions to authorized callers; package actions are
 not a substitute for host access control. The views use the host's
 template/view environment and translation service.
 
+The admin offer form shows the eligibility rules as JSON. To offer your own
+fields, extend `Bundle\Admin\Forms\Offers\DetailsForm`, override
+`addEligibilityElements()` and `eligibilityRules()`, and return the class from
+your controller.
+
+## Database connection
+
+Actions use the configured host connection, or the one passed to their
+constructor. Both `PDO` and the `mysqli` handle of `bytic/database` work.
+
 ## Tests
 
 Install development dependencies and run the focused PHPUnit suite:
@@ -261,6 +321,15 @@ Install development dependencies and run the focused PHPUnit suite:
 ```bash
 composer install
 composer test
+```
+
+The suite runs on in-memory SQLite and skips the form tests, which need MySQL.
+To run everything on MySQL, create an `offers_test` database (or name another
+with `OFFERS_TEST_MYSQL_DATABASE`) on a disposable
+local server where `root` has no password. Its tables are dropped:
+
+```bash
+OFFERS_TEST_MYSQL_SOCKET=/path/to/mysqld.sock composer test
 ```
 
 ## License

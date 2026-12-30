@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bdc64e7758f5e950325476ff2e4f67d9",
+    "content-hash": "158313dd05887cd80003b8a0bd7e315c",
     "packages": [
         {
             "name": "brick/math",
@@ -64,8 +64,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-09-12T10:28:18+00:00",
-            "published-time": "2026-09-12T12:23:30+00:00"
+            "time": "2026-09-12T10:28:18+00:00"
         },
         {
             "name": "bytic/actions",
@@ -114,8 +113,7 @@
                 "issues": "https://github.com/bytic/actions/issues",
                 "source": "https://github.com/bytic/actions/tree/main"
             },
-            "time": "2026-03-12T16:47:09+00:00",
-            "published-time": "2026-03-12T16:48:53+00:00"
+            "time": "2026-03-12T16:47:09+00:00"
         },
         {
             "name": "bytic/admin-base",
@@ -171,8 +169,7 @@
                 "issues": "https://github.com/bytic/admin-base/issues",
                 "source": "https://github.com/bytic/admin-base/tree/2.0.23"
             },
-            "time": "2026-12-10T14:08:42+00:00",
-            "published-time": "2026-12-10T14:09:21+00:00"
+            "time": "2026-12-10T14:08:42+00:00"
         },
         {
             "name": "bytic/assets",
@@ -224,8 +221,7 @@
                 "issues": "https://github.com/bytic/assets/issues",
                 "source": "https://github.com/bytic/assets/tree/2.0.0"
             },
-            "time": "2025-04-13T15:24:52+00:00",
-            "published-time": "2025-04-13T15:26:25+00:00"
+            "time": "2025-04-13T15:24:52+00:00"
         },
         {
             "name": "bytic/cache",
@@ -287,8 +283,7 @@
                 "issues": "https://github.com/bytic/cache/issues",
                 "source": "https://github.com/bytic/cache/tree/2.0.1"
             },
-            "time": "2026-11-29T17:16:58+00:00",
-            "published-time": "2026-11-29T17:17:48+00:00"
+            "time": "2026-11-29T17:16:58+00:00"
         },
         {
             "name": "bytic/collections",
@@ -340,8 +335,7 @@
                 "issues": "https://github.com/bytic/Collections/issues",
                 "source": "https://github.com/bytic/Collections/tree/1.0.25"
             },
-            "time": "2023-11-29T12:51:27+00:00",
-            "published-time": "2023-11-29T12:51:59+00:00"
+            "time": "2023-11-29T12:51:27+00:00"
         },
         {
             "name": "bytic/config",
@@ -391,8 +385,7 @@
                 "issues": "https://github.com/bytic/config/issues",
                 "source": "https://github.com/bytic/config/tree/2.0.1"
             },
-            "time": "2026-11-22T19:22:03+00:00",
-            "published-time": "2026-11-22T19:22:46+00:00"
+            "time": "2026-11-22T19:22:03+00:00"
         },
         {
             "name": "bytic/console",
@@ -445,8 +438,7 @@
                 "issues": "https://github.com/bytic/console/issues",
                 "source": "https://github.com/bytic/console/tree/1.0.15"
             },
-            "time": "2026-06-14T14:31:51+00:00",
-            "published-time": "2026-06-14T14:32:30+00:00"
+            "time": "2026-06-14T14:31:51+00:00"
         },
         {
             "name": "bytic/container",
@@ -504,8 +496,7 @@
                 "issues": "https://github.com/bytic/container/issues",
                 "source": "https://github.com/bytic/container/tree/2.0.8"
             },
-            "time": "2026-11-22T18:57:33+00:00",
-            "published-time": "2026-11-22T19:01:29+00:00"
+            "time": "2026-11-22T18:57:33+00:00"
         },
         {
             "name": "bytic/contracts",
@@ -547,8 +538,7 @@
                 "issues": "https://github.com/bytic/contracts/issues",
                 "source": "https://github.com/bytic/contracts/tree/1.0.1"
             },
-            "time": "2022-01-25T12:34:28+00:00",
-            "published-time": "2022-01-25T12:35:40+00:00"
+            "time": "2022-01-25T12:34:28+00:00"
         },
         {
             "name": "bytic/controllers",
@@ -607,8 +597,7 @@
                 "issues": "https://github.com/bytic/controllers/issues",
                 "source": "https://github.com/bytic/controllers/tree/2.0.4"
             },
-            "time": "2024-12-19T13:41:18+00:00",
-            "published-time": "2024-12-19T13:42:51+00:00"
+            "time": "2024-12-19T13:41:18+00:00"
         },
         {
             "name": "bytic/controllers-extra",
@@ -663,8 +652,7 @@
                 "issues": "https://github.com/bytic/controllers-extra/issues",
                 "source": "https://github.com/bytic/controllers-extra/tree/2.0.3"
             },
-            "time": "2026-01-10T18:14:59+00:00",
-            "published-time": "2026-01-10T18:15:22+00:00"
+            "time": "2026-01-10T18:14:59+00:00"
         },
         {
             "name": "bytic/data-objects",
@@ -715,8 +703,7 @@
                 "issues": "https://github.com/bytic/data-objects/issues",
                 "source": "https://github.com/bytic/data-objects/tree/1.0.34"
             },
-            "time": "2025-02-15T16:13:21+00:00",
-            "published-time": "2025-02-15T16:19:14+00:00"
+            "time": "2025-02-15T16:13:21+00:00"
         },
         {
             "name": "bytic/database",
@@ -776,8 +763,7 @@
                 "issues": "https://github.com/bytic/database/issues",
                 "source": "https://github.com/bytic/database/tree/2.0.1"
             },
-            "time": "2025-12-09T14:53:42+00:00",
-            "published-time": "2025-12-09T14:54:14+00:00"
+            "time": "2025-12-09T14:53:42+00:00"
         },
         {
             "name": "bytic/debug",
@@ -830,8 +816,7 @@
                 "issues": "https://github.com/bytic/debug/issues",
                 "source": "https://github.com/bytic/debug/tree/2.0.4"
             },
-            "time": "2026-11-22T20:00:26+00:00",
-            "published-time": "2026-11-22T20:02:47+00:00"
+            "time": "2026-11-22T20:00:26+00:00"
         },
         {
             "name": "bytic/dotenv",
@@ -878,8 +863,78 @@
                 "issues": "https://github.com/bytic/dotenv/issues",
                 "source": "https://github.com/bytic/dotenv/tree/4.0.7"
             },
-            "time": "2026-11-22T20:38:21+00:00",
-            "published-time": "2026-11-22T20:39:20+00:00"
+            "time": "2026-11-22T20:38:21+00:00"
+        },
+        {
+            "name": "bytic/event-dispatcher",
+            "version": "2.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bytic/event-dispatcher.git",
+                "reference": "450d5dd4fc64521331b532b029520de4fd547562"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bytic/event-dispatcher/zipball/450d5dd4fc64521331b532b029520de4fd547562",
+                "reference": "450d5dd4fc64521331b532b029520de4fd547562",
+                "shasum": ""
+            },
+            "require": {
+                "bytic/package-base": "^1.0",
+                "bytic/utility": "^1.0",
+                "fig/event-dispatcher-util": "^1.0",
+                "php": "^7.2 || ^8.0",
+                "psr/event-dispatcher": "^1.0 || ^2.0",
+                "symfony/event-dispatcher": "^5.0 || ^6.0 || ^7.0",
+                "symfony/finder": "^5.0 || ^6.0 || ^7.0"
+            },
+            "provide": {
+                "psr/event-dispatcher-implementation": "1.0",
+                "symfony/event-dispatcher-implementation": "2.0"
+            },
+            "require-dev": {
+                "bytic/cache": "^1.0 || ^2.0",
+                "bytic/config": "^1.0 || ^2.0",
+                "bytic/container": "^1.0 || ^2.0",
+                "bytic/phpqaconfig": "^1.0",
+                "bytic/phpqatools": "^1.0",
+                "bytic/queue": "^1.0 || ^2.0",
+                "league/event": "^2.0|^3.0",
+                "queue-interop/queue-interop": "^0.7 || ^0.8"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "src/functions/helpers.php"
+                ],
+                "psr-4": {
+                    "ByTIC\\EventDispatcher\\": "src"
+                },
+                "classmap": [
+                    "legacy"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Gabriel Solomon",
+                    "email": "hello@gabrielsolomon.ro"
+                }
+            ],
+            "description": "ByTIC Events package.",
+            "keywords": [
+                "events",
+                "psr",
+                "psr-14"
+            ],
+            "support": {
+                "issues": "https://github.com/bytic/event-dispatcher/issues",
+                "source": "https://github.com/bytic/event-dispatcher/tree/2.0.1"
+            },
+            "time": "2025-04-05T20:13:13+00:00"
         },
         {
             "name": "bytic/filesystem",
@@ -940,8 +995,7 @@
                 "issues": "https://github.com/bytic/filesystem/issues",
                 "source": "https://github.com/bytic/filesystem/tree/2.0.3"
             },
-            "time": "2026-11-17T09:53:56+00:00",
-            "published-time": "2026-11-17T09:54:22+00:00"
+            "time": "2026-11-17T09:53:56+00:00"
         },
         {
             "name": "bytic/form",
@@ -998,8 +1052,7 @@
                 "issues": "https://github.com/bytic/form/issues",
                 "source": "https://github.com/bytic/form/tree/2.0.13"
             },
-            "time": "2026-03-29T18:06:37+00:00",
-            "published-time": "2026-03-29T18:06:59+00:00"
+            "time": "2026-03-29T18:06:37+00:00"
         },
         {
             "name": "bytic/helpers",
@@ -1053,8 +1106,7 @@
                 "issues": "https://github.com/bytic/helpers/issues",
                 "source": "https://github.com/bytic/helpers/tree/2.0.2"
             },
-            "time": "2026-04-06T17:26:30+00:00",
-            "published-time": "2026-04-06T17:57:57+00:00"
+            "time": "2026-04-06T17:26:30+00:00"
         },
         {
             "name": "bytic/html-helpers",
@@ -1100,8 +1152,7 @@
                 "issues": "https://github.com/bytic/html-helpers/issues",
                 "source": "https://github.com/bytic/html-helpers/tree/1.0.12"
             },
-            "time": "2022-10-01T18:57:12+00:00",
-            "published-time": "2022-10-01T18:57:52+00:00"
+            "time": "2022-10-01T18:57:12+00:00"
         },
         {
             "name": "bytic/http",
@@ -1170,8 +1221,7 @@
                 "issues": "https://github.com/bytic/http/issues",
                 "source": "https://github.com/bytic/http/tree/2.0.11"
             },
-            "time": "2026-11-26T17:16:03+00:00",
-            "published-time": "2026-11-26T19:21:43+00:00"
+            "time": "2026-11-26T17:16:03+00:00"
         },
         {
             "name": "bytic/icons",
@@ -1221,8 +1271,7 @@
                 "issues": "https://github.com/bytic/icons/issues",
                 "source": "https://github.com/bytic/icons/tree/1.0.12"
             },
-            "time": "2026-03-10T16:44:17+00:00",
-            "published-time": "2026-03-10T16:49:23+00:00"
+            "time": "2026-03-10T16:44:17+00:00"
         },
         {
             "name": "bytic/inflector",
@@ -1274,8 +1323,7 @@
                 "issues": "https://github.com/bytic/inflector/issues",
                 "source": "https://github.com/bytic/inflector/tree/1.0.8"
             },
-            "time": "2020-12-22T12:46:50+00:00",
-            "published-time": "2020-12-22T12:47:52+00:00"
+            "time": "2020-12-22T12:46:50+00:00"
         },
         {
             "name": "bytic/locale",
@@ -1329,8 +1377,59 @@
                 "issues": "https://github.com/bytic/locale/issues",
                 "source": "https://github.com/bytic/locale/tree/2.0.0"
             },
-            "time": "2024-05-03T12:14:43+00:00",
-            "published-time": "2024-05-03T12:15:19+00:00"
+            "time": "2024-05-03T12:14:43+00:00"
+        },
+        {
+            "name": "bytic/locale-detector",
+            "version": "1.0.12",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bytic/locale-detector.git",
+                "reference": "bcc22d1a6b7c6882a1742efb0a673640e9ca7a4f"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bytic/locale-detector/zipball/bcc22d1a6b7c6882a1742efb0a673640e9ca7a4f",
+                "reference": "bcc22d1a6b7c6882a1742efb0a673640e9ca7a4f",
+                "shasum": ""
+            },
+            "require": {
+                "bytic/http": "^2.0.11",
+                "ext-intl": "*",
+                "league/pipeline": "^1.0",
+                "php": "^8.2",
+                "psr/http-message": "^1.0|^2.0",
+                "symfony/http-foundation": "^6.0|^7.0|^8.0",
+                "symfony/intl": "^6.0|^7.0|^8.0"
+            },
+            "require-dev": {
+                "bytic/phpqatools": "^1.0",
+                "mockery/mockery": "^1.1",
+                "nyholm/psr7": "^1.8"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Nip\\Locale\\Detector\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Gabriel Solomon",
+                    "email": "hello@gabrielsolomon.ro"
+                }
+            ],
+            "description": "Locale detection for Symfony and PSR-7 server requests",
+            "homepage": "https://github.com/bytic/locale-detector",
+            "support": {
+                "issues": "https://github.com/bytic/locale-detector/issues",
+                "source": "https://github.com/bytic/locale-detector/tree/1.0.12"
+            },
+            "time": "2026-11-26T21:53:54+00:00"
         },
         {
             "name": "bytic/logger",
@@ -1382,8 +1481,7 @@
                 "issues": "https://github.com/bytic/logger/issues",
                 "source": "https://github.com/bytic/logger/tree/2.0.3"
             },
-            "time": "2026-06-17T18:09:29+00:00",
-            "published-time": "2026-06-17T18:10:01+00:00"
+            "time": "2026-06-17T18:09:29+00:00"
         },
         {
             "name": "bytic/media-library-module",
@@ -1433,8 +1531,7 @@
                 "issues": "https://github.com/bytic/media-library-module/issues",
                 "source": "https://github.com/bytic/media-library-module/tree/1.0.30"
             },
-            "time": "2026-11-26T19:49:26+00:00",
-            "published-time": "2026-11-26T19:50:23+00:00"
+            "time": "2026-11-26T19:49:26+00:00"
         },
         {
             "name": "bytic/medialibrary",
@@ -1491,8 +1588,7 @@
                 "issues": "https://github.com/bytic/MediaLibrary/issues",
                 "source": "https://github.com/bytic/MediaLibrary/tree/1.0.2"
             },
-            "time": "2026-11-26T22:16:51+00:00",
-            "published-time": "2026-11-26T22:17:59+00:00"
+            "time": "2026-11-26T22:16:51+00:00"
         },
         {
             "name": "bytic/migrations",
@@ -1548,8 +1644,7 @@
                 "issues": "https://github.com/bytic/migrations/issues",
                 "source": "https://github.com/bytic/migrations/tree/0.13.4"
             },
-            "time": "2026-12-09T22:05:44+00:00",
-            "published-time": "2026-12-09T22:06:52+00:00"
+            "time": "2026-12-09T22:05:44+00:00"
         },
         {
             "name": "bytic/namefy",
@@ -1595,8 +1690,7 @@
                 "issues": "https://github.com/bytic/namefy/issues",
                 "source": "https://github.com/bytic/namefy/tree/1.0.2"
             },
-            "time": "2021-03-02T10:41:36+00:00",
-            "published-time": "2021-03-02T10:42:36+00:00"
+            "time": "2021-03-02T10:41:36+00:00"
         },
         {
             "name": "bytic/newrelic",
@@ -1648,8 +1742,7 @@
                 "issues": "https://github.com/bytic/services-newrelic/issues",
                 "source": "https://github.com/bytic/services-newrelic/tree/1.0.8"
             },
-            "time": "2024-05-03T14:55:10+00:00",
-            "published-time": "2024-05-03T14:55:33+00:00"
+            "time": "2024-05-03T14:55:10+00:00"
         },
         {
             "name": "bytic/orm",
@@ -1712,8 +1805,60 @@
                 "issues": "https://github.com/bytic/orm/issues",
                 "source": "https://github.com/bytic/orm/tree/2.0.5"
             },
-            "time": "2026-11-11T18:00:41+00:00",
-            "published-time": "2026-11-11T18:10:27+00:00"
+            "time": "2026-11-11T18:00:41+00:00"
+        },
+        {
+            "name": "bytic/orm-filters",
+            "version": "2.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bytic/orm-filters.git",
+                "reference": "23a18bda7c5e391bad47ef8217d36eb1a8e1de40"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bytic/orm-filters/zipball/23a18bda7c5e391bad47ef8217d36eb1a8e1de40",
+                "reference": "23a18bda7c5e391bad47ef8217d36eb1a8e1de40",
+                "shasum": ""
+            },
+            "require": {
+                "bytic/collections": "^1.0|^2.0",
+                "bytic/database": "^1.0|^2.0",
+                "bytic/http": "^1.0|^2.0",
+                "bytic/utility": "^1.0",
+                "php": "^8.0",
+                "psr/http-message": "^1.0|^2.0",
+                "symfony/http-foundation": "^5.4|^6.0|^7.0|^8.0"
+            },
+            "require-dev": {
+                "bytic/orm": "^1.0|^2.0",
+                "bytic/phpqatools": "^1.0",
+                "mockery/mockery": "^1.0",
+                "nyholm/psr7": "^1.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Nip\\Records\\Filters\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Gabriel Solomon",
+                    "email": "hello@gabrielsolomon.ro"
+                }
+            ],
+            "description": "Filter sessions and queries for the Nip ORM",
+            "homepage": "https://github.com/ByTIC/orm-filters",
+            "support": {
+                "issues": "https://github.com/bytic/orm-filters/issues",
+                "source": "https://github.com/bytic/orm-filters/tree/2.0.1"
+            },
+            "time": "2026-11-26T20:41:05+00:00"
         },
         {
             "name": "bytic/package-base",
@@ -1759,8 +1904,7 @@
                 "issues": "https://github.com/bytic/package-base/issues",
                 "source": "https://github.com/bytic/package-base/tree/1.0.16"
             },
-            "time": "2025-12-25T18:30:52+00:00",
-            "published-time": "2025-12-25T18:31:23+00:00"
+            "time": "2025-12-25T18:30:52+00:00"
         },
         {
             "name": "bytic/pipeline",
@@ -1800,8 +1944,7 @@
                 "issues": "https://github.com/bytic/pipeline/issues",
                 "source": "https://github.com/bytic/pipeline/tree/master"
             },
-            "time": "2018-08-19T17:12:05+00:00",
-            "published-time": "2018-08-19T17:17:36+00:00"
+            "time": "2018-08-19T17:12:05+00:00"
         },
         {
             "name": "bytic/profiler",
@@ -1851,8 +1994,7 @@
                 "issues": "https://github.com/bytic/profiler/issues",
                 "source": "https://github.com/bytic/profiler/tree/1.0.3"
             },
-            "time": "2021-11-29T14:03:44+00:00",
-            "published-time": "2021-11-29T14:04:17+00:00"
+            "time": "2021-11-29T14:03:44+00:00"
         },
         {
             "name": "bytic/request-detective",
@@ -1900,8 +2042,7 @@
                 "issues": "https://github.com/bytic/request-detective/issues",
                 "source": "https://github.com/bytic/request-detective/tree/1.0.17"
             },
-            "time": "2025-12-30T15:45:16+00:00",
-            "published-time": "2025-12-30T15:45:36+00:00"
+            "time": "2025-12-30T15:45:16+00:00"
         },
         {
             "name": "bytic/seo-meta",
@@ -1948,8 +2089,63 @@
                 "issues": "https://github.com/bytic/seo-meta/issues",
                 "source": "https://github.com/bytic/seo-meta/tree/1.0.4"
             },
-            "time": "2022-12-20T19:40:07+00:00",
-            "published-time": "2022-12-20T19:43:06+00:00"
+            "time": "2022-12-20T19:40:07+00:00"
+        },
+        {
+            "name": "bytic/translation",
+            "version": "2.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bytic/translation.git",
+                "reference": "43f8e48f5049cb9e839d31d1e01f60d7da827095"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bytic/translation/zipball/43f8e48f5049cb9e839d31d1e01f60d7da827095",
+                "reference": "43f8e48f5049cb9e839d31d1e01f60d7da827095",
+                "shasum": ""
+            },
+            "require": {
+                "bytic/collections": "^1.0",
+                "bytic/container": "^0.9|^1.0|^2.0",
+                "bytic/filesystem": "^1.0|^2.0",
+                "bytic/locale-detector": "^1.0|^2.0",
+                "bytic/package-base": "^1.0",
+                "bytic/utility": "^1.0",
+                "php": "^7.4|^8.0",
+                "psr/http-server-middleware": "^1.0",
+                "symfony/finder": "^6.0|^7.0"
+            },
+            "require-dev": {
+                "bytic/application": "^1.0|^2.0",
+                "bytic/phpqatools": "^1.0",
+                "bytic/router": "^1.0|^2.0"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "src/functions/common.php"
+                ],
+                "psr-4": {
+                    "Nip\\I18n\\": "src/"
+                },
+                "classmap": [
+                    "legacy"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "authors": [
+                {
+                    "name": "Gabriel Solomon",
+                    "email": "hello@gabrielsolomon.ro"
+                }
+            ],
+            "description": "Bytic translation component",
+            "support": {
+                "issues": "https://github.com/bytic/translation/issues",
+                "source": "https://github.com/bytic/translation/tree/2.0.0"
+            },
+            "time": "2025-05-05T08:36:22+00:00"
         },
         {
             "name": "bytic/utility",
@@ -2014,8 +2210,7 @@
                 "issues": "https://github.com/bytic/utility/issues",
                 "source": "https://github.com/bytic/utility/tree/1.0.92"
             },
-            "time": "2026-04-02T15:33:45+00:00",
-            "published-time": "2026-04-02T15:34:42+00:00"
+            "time": "2026-04-02T15:33:45+00:00"
         },
         {
             "name": "bytic/view",
@@ -2072,8 +2267,7 @@
                 "issues": "https://github.com/bytic/view/issues",
                 "source": "https://github.com/bytic/view/tree/2.0.12"
             },
-            "time": "2025-06-18T09:20:43+00:00",
-            "published-time": "2025-06-18T09:21:15+00:00"
+            "time": "2025-06-18T09:20:43+00:00"
         },
         {
             "name": "cakephp/chronos",
@@ -2132,8 +2326,7 @@
                 "issues": "https://github.com/cakephp/chronos/issues",
                 "source": "https://github.com/cakephp/chronos"
             },
-            "time": "2026-11-27T22:13:13+00:00",
-            "published-time": "2026-11-27T22:13:57+00:00"
+            "time": "2026-11-27T22:13:13+00:00"
         },
         {
             "name": "cakephp/collection",
@@ -2190,8 +2383,7 @@
                 "issues": "https://github.com/cakephp/cakephp/issues",
                 "source": "https://github.com/cakephp/collection"
             },
-            "time": "2026-10-09T16:48:13+00:00",
-            "published-time": "2026-11-22T18:53:55+00:00"
+            "time": "2026-10-09T16:48:13+00:00"
         },
         {
             "name": "cakephp/core",
@@ -2258,8 +2450,7 @@
                 "issues": "https://github.com/cakephp/cakephp/issues",
                 "source": "https://github.com/cakephp/core"
             },
-            "time": "2026-08-24T11:32:41+00:00",
-            "published-time": "2026-11-22T18:53:51+00:00"
+            "time": "2026-08-24T11:32:41+00:00"
         },
         {
             "name": "cakephp/database",
@@ -2330,8 +2521,7 @@
                 "issues": "https://github.com/cakephp/cakephp/issues",
                 "source": "https://github.com/cakephp/database"
             },
-            "time": "2026-11-17T07:37:48+00:00",
-            "published-time": "2026-11-22T18:54:11+00:00"
+            "time": "2026-11-17T07:37:48+00:00"
         },
         {
             "name": "cakephp/datasource",
@@ -2396,8 +2586,7 @@
                 "issues": "https://github.com/cakephp/cakephp/issues",
                 "source": "https://github.com/cakephp/datasource"
             },
-            "time": "2026-11-13T15:47:30+00:00",
-            "published-time": "2026-11-22T18:54:20+00:00"
+            "time": "2026-11-13T15:47:30+00:00"
         },
         {
             "name": "cakephp/event",
@@ -2452,8 +2641,7 @@
                 "issues": "https://github.com/cakephp/cakephp/issues",
                 "source": "https://github.com/cakephp/event"
             },
-            "time": "2026-10-09T16:48:13+00:00",
-            "published-time": "2026-11-22T18:54:27+00:00"
+            "time": "2026-10-09T16:48:13+00:00"
         },
         {
             "name": "cakephp/utility",
@@ -2518,8 +2706,7 @@
                 "issues": "https://github.com/cakephp/cakephp/issues",
                 "source": "https://github.com/cakephp/utility"
             },
-            "time": "2026-11-13T15:48:05+00:00",
-            "published-time": "2026-11-22T18:55:21+00:00"
+            "time": "2026-11-13T15:48:05+00:00"
         },
         {
             "name": "carbonphp/carbon-doctrine-types",
@@ -2593,8 +2780,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-06T14:11:38+00:00",
-            "published-time": "2026-09-06T14:15:00+00:00"
+            "time": "2026-09-06T14:11:38+00:00"
         },
         {
             "name": "ezyang/htmlpurifier",
@@ -2655,8 +2841,68 @@
                 "issues": "https://github.com/ezyang/htmlpurifier/issues",
                 "source": "https://github.com/ezyang/htmlpurifier/tree/v4.19.1"
             },
-            "time": "2026-09-15T15:42:51+00:00",
-            "published-time": "2026-09-15T15:42:56+00:00"
+            "time": "2026-09-15T15:42:51+00:00"
+        },
+        {
+            "name": "fig/event-dispatcher-util",
+            "version": "1.4.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/event-dispatcher-util.git",
+                "reference": "d413d55d81a08d83bd3ae44b1b3143d721005513"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/event-dispatcher-util/zipball/d413d55d81a08d83bd3ae44b1b3143d721005513",
+                "reference": "d413d55d81a08d83bd3ae44b1b3143d721005513",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.1",
+                "psr/event-dispatcher": "^1.0"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^10.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Fig\\EventDispatcher\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                },
+                {
+                    "name": "Larry Garfield",
+                    "email": "larry@garfieldtech.com",
+                    "homepage": "https://www.garfieldtech.com/",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Useful utility classes and traits for implementing the PSR events standard",
+            "homepage": "https://github.com/php-fig/event-dispatcher-util",
+            "keywords": [
+                "events",
+                "psr-14"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/event-dispatcher-util/issues",
+                "source": "https://github.com/php-fig/event-dispatcher-util/tree/1.4.0"
+            },
+            "funding": [
+                {
+                    "url": "https://opencollective.com/php-fig",
+                    "type": "open_collective"
+                }
+            ],
+            "time": "2026-07-01T15:44:25+00:00"
         },
         {
             "name": "filp/whoops",
@@ -2727,8 +2973,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T01:02:35+00:00",
-            "published-time": "2026-12-04T01:15:19+00:00"
+            "time": "2026-12-04T01:02:35+00:00"
         },
         {
             "name": "iconify/json",
@@ -2760,8 +3005,7 @@
                 "issues": "https://github.com/iconify/icon-sets/issues",
                 "source": "https://github.com/iconify/icon-sets/tree/2.2.569"
             },
-            "time": "2026-12-13T07:14:17+00:00",
-            "published-time": "2026-12-13T07:14:37+00:00"
+            "time": "2026-12-13T07:14:17+00:00"
         },
         {
             "name": "intervention/gif",
@@ -2828,8 +3072,7 @@
                     "type": "ko_fi"
                 }
             ],
-            "time": "2026-12-13T08:29:13+00:00",
-            "published-time": "2026-12-13T08:30:33+00:00"
+            "time": "2026-12-13T08:29:13+00:00"
         },
         {
             "name": "intervention/image",
@@ -2905,8 +3148,7 @@
                     "type": "ko_fi"
                 }
             ],
-            "time": "2026-12-03T15:25:38+00:00",
-            "published-time": "2026-12-05T07:10:56+00:00"
+            "time": "2026-12-03T15:25:38+00:00"
         },
         {
             "name": "league/container",
@@ -2990,8 +3232,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-03-19T18:52:39+00:00",
-            "published-time": "2026-03-19T18:53:16+00:00"
+            "time": "2026-03-19T18:52:39+00:00"
         },
         {
             "name": "league/flysystem",
@@ -3074,8 +3315,7 @@
                 "issues": "https://github.com/thephpleague/flysystem/issues",
                 "source": "https://github.com/thephpleague/flysystem/tree/3.36.0"
             },
-            "time": "2026-09-02T08:00:27+00:00",
-            "published-time": "2026-09-02T08:01:40+00:00"
+            "time": "2026-09-02T08:00:27+00:00"
         },
         {
             "name": "league/flysystem-local",
@@ -3124,8 +3364,7 @@
             "support": {
                 "source": "https://github.com/thephpleague/flysystem-local/tree/3.35.3"
             },
-            "time": "2026-08-12T13:29:21+00:00",
-            "published-time": "2026-08-22T12:57:18+00:00"
+            "time": "2026-08-12T13:29:21+00:00"
         },
         {
             "name": "league/iso3166",
@@ -3192,8 +3431,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-02T15:58:25+00:00",
-            "published-time": "2026-11-02T15:59:25+00:00"
+            "time": "2026-11-02T15:58:25+00:00"
         },
         {
             "name": "league/mime-type-detection",
@@ -3249,8 +3487,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-07-09T11:49:27+00:00",
-            "published-time": "2026-07-09T11:50:09+00:00"
+            "time": "2026-07-09T11:49:27+00:00"
         },
         {
             "name": "league/pipeline",
@@ -3306,8 +3543,7 @@
                 "issues": "https://github.com/thephpleague/pipeline/issues",
                 "source": "https://github.com/thephpleague/pipeline/tree/1.1.0"
             },
-            "time": "2025-02-06T08:48:15+00:00",
-            "published-time": "2025-02-06T09:01:42+00:00"
+            "time": "2025-02-06T08:48:15+00:00"
         },
         {
             "name": "league/plates",
@@ -3371,8 +3607,7 @@
                 "issues": "https://github.com/thephpleague/plates/issues",
                 "source": "https://github.com/thephpleague/plates/tree/v3.6.0"
             },
-            "time": "2024-11-02T15:03:35+00:00",
-            "published-time": "2024-11-02T15:10:03+00:00"
+            "time": "2024-11-02T15:03:35+00:00"
         },
         {
             "name": "middlewares/utils",
@@ -3431,8 +3666,7 @@
                 "issues": "https://github.com/middlewares/utils/issues",
                 "source": "https://github.com/middlewares/utils/tree/v4.0.2"
             },
-            "time": "2025-01-23T13:33:55+00:00",
-            "published-time": "2025-01-23T13:34:30+00:00"
+            "time": "2025-01-23T13:33:55+00:00"
         },
         {
             "name": "monolog/monolog",
@@ -3537,8 +3771,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-16T10:43:05+00:00",
-            "published-time": "2026-11-16T10:45:37+00:00"
+            "time": "2026-11-16T10:43:05+00:00"
         },
         {
             "name": "nesbot/carbon",
@@ -3644,8 +3877,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-02T10:25:43+00:00",
-            "published-time": "2026-12-02T10:36:48+00:00"
+            "time": "2026-12-02T10:25:43+00:00"
         },
         {
             "name": "nyholm/psr7",
@@ -3723,8 +3955,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-26T08:19:16+00:00",
-            "published-time": "2026-11-26T08:20:50+00:00"
+            "time": "2026-11-26T08:19:16+00:00"
         },
         {
             "name": "psr/cache",
@@ -3773,8 +4004,7 @@
             "support": {
                 "source": "https://github.com/php-fig/cache/tree/3.0.0"
             },
-            "time": "2021-02-03T23:26:27+00:00",
-            "published-time": "2021-02-03T23:27:34+00:00"
+            "time": "2021-02-03T23:26:27+00:00"
         },
         {
             "name": "psr/clock",
@@ -3822,8 +4052,7 @@
                 "issues": "https://github.com/php-fig/clock/issues",
                 "source": "https://github.com/php-fig/clock/tree/1.0.0"
             },
-            "time": "2022-11-25T14:36:26+00:00",
-            "published-time": "2022-11-25T14:59:22+00:00"
+            "time": "2022-11-25T14:36:26+00:00"
         },
         {
             "name": "psr/container",
@@ -3876,8 +4105,7 @@
                 "issues": "https://github.com/php-fig/container/issues",
                 "source": "https://github.com/php-fig/container/tree/2.0.2"
             },
-            "time": "2021-11-05T16:47:00+00:00",
-            "published-time": "2021-11-05T16:53:27+00:00"
+            "time": "2021-11-05T16:47:00+00:00"
         },
         {
             "name": "psr/event-dispatcher",
@@ -3927,8 +4155,7 @@
                 "issues": "https://github.com/php-fig/event-dispatcher/issues",
                 "source": "https://github.com/php-fig/event-dispatcher/tree/1.0.0"
             },
-            "time": "2019-01-08T18:20:26+00:00",
-            "published-time": "2019-03-25T15:31:44+00:00"
+            "time": "2019-01-08T18:20:26+00:00"
         },
         {
             "name": "psr/http-factory",
@@ -3983,8 +4210,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-factory"
             },
-            "time": "2024-04-15T12:06:14+00:00",
-            "published-time": "2024-05-10T07:32:19+00:00"
+            "time": "2024-04-15T12:06:14+00:00"
         },
         {
             "name": "psr/http-message",
@@ -4037,8 +4263,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
-            "time": "2023-04-04T09:54:51+00:00",
-            "published-time": "2023-04-04T09:55:35+00:00"
+            "time": "2023-04-04T09:54:51+00:00"
         },
         {
             "name": "psr/http-server-handler",
@@ -4094,8 +4319,7 @@
             "support": {
                 "source": "https://github.com/php-fig/http-server-handler/tree/1.0.2"
             },
-            "time": "2023-04-10T20:06:20+00:00",
-            "published-time": "2023-04-10T20:07:30+00:00"
+            "time": "2023-04-10T20:06:20+00:00"
         },
         {
             "name": "psr/http-server-middleware",
@@ -4152,8 +4376,7 @@
                 "issues": "https://github.com/php-fig/http-server-middleware/issues",
                 "source": "https://github.com/php-fig/http-server-middleware/tree/1.0.2"
             },
-            "time": "2023-04-11T06:14:47+00:00",
-            "published-time": "2023-04-11T06:15:22+00:00"
+            "time": "2023-04-11T06:14:47+00:00"
         },
         {
             "name": "psr/log",
@@ -4203,8 +4426,7 @@
             "support": {
                 "source": "https://github.com/php-fig/log/tree/3.0.2"
             },
-            "time": "2024-09-11T13:17:53+00:00",
-            "published-time": "2024-09-11T13:21:14+00:00"
+            "time": "2024-09-11T13:17:53+00:00"
         },
         {
             "name": "psr/simple-cache",
@@ -4255,8 +4477,7 @@
             "support": {
                 "source": "https://github.com/php-fig/simple-cache/tree/3.0.0"
             },
-            "time": "2021-10-29T13:26:27+00:00",
-            "published-time": "2021-10-29T13:27:19+00:00"
+            "time": "2021-10-29T13:26:27+00:00"
         },
         {
             "name": "ramsey/collection",
@@ -4332,8 +4553,7 @@
                 "issues": "https://github.com/ramsey/collection/issues",
                 "source": "https://github.com/ramsey/collection/tree/2.1.1"
             },
-            "time": "2025-03-22T05:38:12+00:00",
-            "published-time": "2025-03-22T05:39:22+00:00"
+            "time": "2025-03-22T05:38:12+00:00"
         },
         {
             "name": "ramsey/uuid",
@@ -4410,8 +4630,7 @@
                 "issues": "https://github.com/ramsey/uuid/issues",
                 "source": "https://github.com/ramsey/uuid/tree/4.10.0"
             },
-            "time": "2026-11-14T23:23:20+00:00",
-            "published-time": "2026-11-14T23:35:39+00:00"
+            "time": "2026-11-14T23:23:20+00:00"
         },
         {
             "name": "robmorgan/phinx",
@@ -4498,8 +4717,7 @@
                 "issues": "https://github.com/cakephp/phinx/issues",
                 "source": "https://github.com/cakephp/phinx/tree/0.16.12"
             },
-            "time": "2026-07-03T07:27:17+00:00",
-            "published-time": "2026-07-03T07:29:06+00:00"
+            "time": "2026-07-03T07:27:17+00:00"
         },
         {
             "name": "symfony/asset",
@@ -4572,8 +4790,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-24T16:10:23+00:00",
-            "published-time": "2026-11-25T09:23:38+00:00"
+            "time": "2026-11-24T16:10:23+00:00"
         },
         {
             "name": "symfony/cache",
@@ -4676,8 +4893,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T10:32:46+00:00",
-            "published-time": "2026-12-10T12:10:34+00:00"
+            "time": "2026-12-10T10:32:46+00:00"
         },
         {
             "name": "symfony/cache-contracts",
@@ -4757,8 +4973,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-26T07:05:14+00:00",
-            "published-time": "2026-11-04T11:25:38+00:00"
+            "time": "2026-09-26T07:05:14+00:00"
         },
         {
             "name": "symfony/clock",
@@ -4836,8 +5051,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-12T14:31:36+00:00",
-            "published-time": "2026-10-14T06:45:48+00:00"
+            "time": "2026-10-12T14:31:36+00:00"
         },
         {
             "name": "symfony/config",
@@ -4916,8 +5130,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T09:36:32+00:00",
-            "published-time": "2026-12-10T12:08:33+00:00"
+            "time": "2026-12-10T09:36:32+00:00"
         },
         {
             "name": "symfony/console",
@@ -5015,8 +5228,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T10:27:32+00:00",
-            "published-time": "2026-12-10T12:09:20+00:00"
+            "time": "2026-12-10T10:27:32+00:00"
         },
         {
             "name": "symfony/dependency-injection",
@@ -5100,8 +5312,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T22:35:39+00:00",
-            "published-time": "2026-12-10T12:10:08+00:00"
+            "time": "2026-12-09T22:35:39+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -5172,8 +5383,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-16T14:15:10+00:00",
-            "published-time": "2026-11-04T11:25:34+00:00"
+            "time": "2026-09-16T14:15:10+00:00"
         },
         {
             "name": "symfony/dotenv",
@@ -5251,8 +5461,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T08:01:13+00:00",
-            "published-time": "2026-12-10T12:10:31+00:00"
+            "time": "2026-12-10T08:01:13+00:00"
         },
         {
             "name": "symfony/error-handler",
@@ -5334,8 +5543,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T21:30:22+00:00",
-            "published-time": "2026-12-10T12:09:10+00:00"
+            "time": "2026-12-09T21:30:22+00:00"
         },
         {
             "name": "symfony/event-dispatcher",
@@ -5420,8 +5628,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-21T17:40:08+00:00",
-            "published-time": "2026-08-22T13:44:01+00:00"
+            "time": "2026-08-21T17:40:08+00:00"
         },
         {
             "name": "symfony/event-dispatcher-contracts",
@@ -5501,8 +5708,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-16T14:15:10+00:00",
-            "published-time": "2026-11-04T11:25:36+00:00"
+            "time": "2026-09-16T14:15:10+00:00"
         },
         {
             "name": "symfony/filesystem",
@@ -5572,8 +5778,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-29T13:37:48+00:00",
-            "published-time": "2026-12-10T12:10:12+00:00"
+            "time": "2026-11-29T13:37:48+00:00"
         },
         {
             "name": "symfony/finder",
@@ -5641,8 +5846,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T21:54:51+00:00",
-            "published-time": "2026-12-10T12:09:23+00:00"
+            "time": "2026-12-09T21:54:51+00:00"
         },
         {
             "name": "symfony/form",
@@ -5745,8 +5949,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T11:30:37+00:00",
-            "published-time": "2026-12-10T12:10:10+00:00"
+            "time": "2026-12-10T11:30:37+00:00"
         },
         {
             "name": "symfony/framework-bundle",
@@ -5903,8 +6106,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T09:57:54+00:00",
-            "published-time": "2026-12-10T12:10:20+00:00"
+            "time": "2026-12-10T09:57:54+00:00"
         },
         {
             "name": "symfony/http-foundation",
@@ -5987,8 +6189,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T21:52:28+00:00",
-            "published-time": "2026-12-10T12:09:08+00:00"
+            "time": "2026-12-09T21:52:28+00:00"
         },
         {
             "name": "symfony/http-kernel",
@@ -6107,8 +6308,97 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T12:07:10+00:00",
-            "published-time": "2026-12-10T12:10:27+00:00"
+            "time": "2026-12-10T12:07:10+00:00"
+        },
+        {
+            "name": "symfony/intl",
+            "version": "v7.4.28",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/intl.git",
+                "reference": "a5b6322a2fe8d98e98f7911b9317f697c9d659a1"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/intl/zipball/a5b6322a2fe8d98e98f7911b9317f697c9d659a1",
+                "reference": "a5b6322a2fe8d98e98f7911b9317f697c9d659a1",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.2",
+                "symfony/deprecation-contracts": "^2.5|^3"
+            },
+            "conflict": {
+                "symfony/string": "<7.1"
+            },
+            "require-dev": {
+                "symfony/filesystem": "^6.4|^7.0|^8.0",
+                "symfony/var-exporter": "^6.4|^7.0|^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\Intl\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/",
+                    "/Resources/data/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Bernhard Schussek",
+                    "email": "bschussek@gmail.com"
+                },
+                {
+                    "name": "Eriksen Costa",
+                    "email": "eriksen.costa@infranology.com.br"
+                },
+                {
+                    "name": "Igor Wiedler",
+                    "email": "igor@wiedler.ch"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Provides access to the localization data of the ICU library",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "i18n",
+                "icu",
+                "internationalization",
+                "intl",
+                "l10n",
+                "localization"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/intl/tree/v7.4.28"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-12-28T18:10:38+00:00"
         },
         {
             "name": "symfony/options-resolver",
@@ -6179,8 +6469,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-18T14:39:27+00:00",
-            "published-time": "2026-10-28T18:19:49+00:00"
+            "time": "2026-10-18T14:39:27+00:00"
         },
         {
             "name": "symfony/password-hasher",
@@ -6256,8 +6545,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-06-05T06:22:21+00:00",
-            "published-time": "2026-11-27T14:43:39+00:00"
+            "time": "2026-06-05T06:22:21+00:00"
         },
         {
             "name": "symfony/polyfill-ctype",
@@ -6340,8 +6628,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-10T16:19:22+00:00",
-            "published-time": "2026-04-26T14:44:50+00:00"
+            "time": "2026-04-10T16:19:22+00:00"
         },
         {
             "name": "symfony/polyfill-intl-grapheme",
@@ -6423,8 +6710,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T12:29:26+00:00",
-            "published-time": "2026-12-05T15:40:28+00:00"
+            "time": "2026-12-05T12:29:26+00:00"
         },
         {
             "name": "symfony/polyfill-intl-icu",
@@ -6512,8 +6798,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-19T17:49:06+00:00",
-            "published-time": "2026-12-05T15:40:24+00:00"
+            "time": "2026-11-19T17:49:06+00:00"
         },
         {
             "name": "symfony/polyfill-intl-normalizer",
@@ -6598,8 +6883,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:02:09+00:00",
-            "published-time": "2026-09-30T10:23:47+00:00"
+            "time": "2026-09-23T22:02:09+00:00"
         },
         {
             "name": "symfony/polyfill-mbstring",
@@ -6684,8 +6968,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T12:29:41+00:00",
-            "published-time": "2026-12-05T15:40:28+00:00"
+            "time": "2026-12-05T12:29:41+00:00"
         },
         {
             "name": "symfony/polyfill-php83",
@@ -6765,8 +7048,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-05T12:29:41+00:00",
-            "published-time": "2026-12-05T15:40:21+00:00"
+            "time": "2026-12-05T12:29:41+00:00"
         },
         {
             "name": "symfony/polyfill-php85",
@@ -6846,8 +7128,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-30T15:20:09+00:00",
-            "published-time": "2026-11-15T14:20:22+00:00"
+            "time": "2026-10-30T15:20:09+00:00"
         },
         {
             "name": "symfony/polyfill-time",
@@ -6930,8 +7211,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-07T13:08:13+00:00",
-            "published-time": "2026-08-24T11:45:15+00:00"
+            "time": "2026-08-07T13:08:13+00:00"
         },
         {
             "name": "symfony/process",
@@ -6996,8 +7276,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-08T08:52:26+00:00",
-            "published-time": "2026-12-10T12:09:45+00:00"
+            "time": "2026-12-08T08:52:26+00:00"
         },
         {
             "name": "symfony/property-access",
@@ -7078,8 +7357,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T11:02:51+00:00",
-            "published-time": "2026-12-10T12:09:47+00:00"
+            "time": "2026-12-10T11:02:51+00:00"
         },
         {
             "name": "symfony/property-info",
@@ -7169,8 +7447,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T07:21:26+00:00",
-            "published-time": "2026-12-10T12:09:51+00:00"
+            "time": "2026-12-09T07:21:26+00:00"
         },
         {
             "name": "symfony/psr-http-message-bridge",
@@ -7258,8 +7535,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-28T15:55:11+00:00",
-            "published-time": "2026-12-10T12:09:21+00:00"
+            "time": "2026-11-28T15:55:11+00:00"
         },
         {
             "name": "symfony/routing",
@@ -7344,8 +7620,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-08T11:52:37+00:00",
-            "published-time": "2026-12-10T12:10:02+00:00"
+            "time": "2026-12-08T11:52:37+00:00"
         },
         {
             "name": "symfony/security-core",
@@ -7437,8 +7712,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-07T18:24:38+00:00",
-            "published-time": "2026-12-10T12:08:31+00:00"
+            "time": "2026-12-07T18:24:38+00:00"
         },
         {
             "name": "symfony/service-contracts",
@@ -7525,8 +7799,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-20T17:38:25+00:00",
-            "published-time": "2026-11-04T11:25:33+00:00"
+            "time": "2026-10-20T17:38:25+00:00"
         },
         {
             "name": "symfony/string",
@@ -7617,8 +7890,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-09T10:56:27+00:00",
-            "published-time": "2026-12-10T12:09:21+00:00"
+            "time": "2026-12-09T10:56:27+00:00"
         },
         {
             "name": "symfony/translation",
@@ -7718,8 +7990,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-10T10:53:50+00:00",
-            "published-time": "2026-12-10T12:09:34+00:00"
+            "time": "2026-12-10T10:53:50+00:00"
         },
         {
             "name": "symfony/translation-contracts",
@@ -7801,8 +8072,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-03T08:17:19+00:00",
-            "published-time": "2026-11-04T11:25:31+00:00"
+            "time": "2026-10-03T08:17:19+00:00"
         },
         {
             "name": "symfony/type-info",
@@ -7885,8 +8155,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-08T13:41:43+00:00",
-            "published-time": "2026-12-10T12:10:14+00:00"
+            "time": "2026-12-08T13:41:43+00:00"
         },
         {
             "name": "symfony/var-dumper",
@@ -7973,8 +8242,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-28T15:55:11+00:00",
-            "published-time": "2026-12-10T12:10:32+00:00"
+            "time": "2026-11-28T15:55:11+00:00"
         },
         {
             "name": "symfony/var-exporter",
@@ -8055,8 +8323,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-10-22T14:50:44+00:00",
-            "published-time": "2026-10-28T18:20:27+00:00"
+            "time": "2026-10-22T14:50:44+00:00"
         },
         {
             "name": "symfony/webpack-encore-bundle",
@@ -8132,8 +8399,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-08T08:19:17+00:00",
-            "published-time": "2026-11-08T08:20:13+00:00"
+            "time": "2026-11-08T08:19:17+00:00"
         },
         {
             "name": "voku/portable-ascii",
@@ -8207,8 +8473,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-26T05:33:54+00:00",
-            "published-time": "2026-04-26T05:43:38+00:00"
+            "time": "2026-04-26T05:33:54+00:00"
         }
     ],
     "packages-dev": [
@@ -8270,8 +8535,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-08-11T10:17:44+00:00",
-            "published-time": "2026-08-11T10:29:20+00:00"
+            "time": "2026-08-11T10:17:44+00:00"
         },
         {
             "name": "nikic/php-parser",
@@ -8328,8 +8592,7 @@
                 "issues": "https://github.com/nikic/PHP-Parser/issues",
                 "source": "https://github.com/nikic/PHP-Parser/tree/v5.10.0"
             },
-            "time": "2026-11-28T17:47:43+00:00",
-            "published-time": "2026-11-28T17:48:41+00:00"
+            "time": "2026-11-28T17:47:43+00:00"
         },
         {
             "name": "phar-io/manifest",
@@ -8396,8 +8659,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-03-03T12:33:53+00:00",
-            "published-time": "2024-03-03T12:39:44+00:00"
+            "time": "2024-03-03T12:33:53+00:00"
         },
         {
             "name": "phar-io/version",
@@ -8448,8 +8710,7 @@
                 "issues": "https://github.com/phar-io/version/issues",
                 "source": "https://github.com/phar-io/version/tree/3.2.1"
             },
-            "time": "2022-02-21T01:04:05+00:00",
-            "published-time": "2022-02-21T01:04:30+00:00"
+            "time": "2022-02-21T01:04:05+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -8539,8 +8800,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-12-24T07:01:01+00:00",
-            "published-time": "2025-12-24T07:02:33+00:00"
+            "time": "2025-12-24T07:01:01+00:00"
         },
         {
             "name": "phpunit/php-file-iterator",
@@ -8613,8 +8873,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-02-02T13:52:54+00:00",
-            "published-time": "2026-02-02T13:54:13+00:00"
+            "time": "2026-02-02T13:52:54+00:00"
         },
         {
             "name": "phpunit/php-invoker",
@@ -8678,8 +8937,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-07-03T05:07:44+00:00",
-            "published-time": "2024-07-03T05:07:59+00:00"
+            "time": "2024-07-03T05:07:44+00:00"
         },
         {
             "name": "phpunit/php-text-template",
@@ -8739,8 +8997,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-07-03T05:08:43+00:00",
-            "published-time": "2024-07-03T05:08:52+00:00"
+            "time": "2024-07-03T05:08:43+00:00"
         },
         {
             "name": "phpunit/php-timer",
@@ -8800,8 +9057,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-07-03T05:09:35+00:00",
-            "published-time": "2024-07-03T05:09:48+00:00"
+            "time": "2024-07-03T05:09:35+00:00"
         },
         {
             "name": "phpunit/phpunit",
@@ -8895,8 +9151,7 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-11-13T11:08:08+00:00",
-            "published-time": "2026-11-13T11:09:01+00:00"
+            "time": "2026-11-13T11:08:08+00:00"
         },
         {
             "name": "sebastian/cli-parser",
@@ -8953,8 +9208,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-07-03T04:41:36+00:00",
-            "published-time": "2024-07-03T04:42:56+00:00"
+            "time": "2024-07-03T04:41:36+00:00"
         },
         {
             "name": "sebastian/code-unit",
@@ -9011,8 +9265,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-03-19T07:56:08+00:00",
-            "published-time": "2025-03-19T07:56:37+00:00"
+            "time": "2025-03-19T07:56:08+00:00"
         },
         {
             "name": "sebastian/code-unit-reverse-lookup",
@@ -9068,8 +9321,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-07-03T04:45:54+00:00",
-            "published-time": "2024-07-03T04:46:11+00:00"
+            "time": "2024-07-03T04:45:54+00:00"
         },
         {
             "name": "sebastian/comparator",
@@ -9161,8 +9413,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-01-24T09:26:40+00:00",
-            "published-time": "2026-01-24T09:27:07+00:00"
+            "time": "2026-01-24T09:26:40+00:00"
         },
         {
             "name": "sebastian/complexity",
@@ -9220,8 +9471,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-07-03T04:49:50+00:00",
-            "published-time": "2024-07-03T04:50:20+00:00"
+            "time": "2024-07-03T04:49:50+00:00"
         },
         {
             "name": "sebastian/diff",
@@ -9288,8 +9538,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-07-03T04:53:05+00:00",
-            "published-time": "2024-07-03T04:53:18+00:00"
+            "time": "2024-07-03T04:53:05+00:00"
         },
         {
             "name": "sebastian/environment",
@@ -9365,8 +9614,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-05-21T11:55:47+00:00",
-            "published-time": "2025-05-21T11:56:27+00:00"
+            "time": "2025-05-21T11:55:47+00:00"
         },
         {
             "name": "sebastian/exporter",
@@ -9456,8 +9704,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-09-24T06:12:51+00:00",
-            "published-time": "2025-09-24T06:14:38+00:00"
+            "time": "2025-09-24T06:12:51+00:00"
         },
         {
             "name": "sebastian/global-state",
@@ -9519,8 +9766,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-07-03T04:57:36+00:00",
-            "published-time": "2024-07-03T04:57:52+00:00"
+            "time": "2024-07-03T04:57:36+00:00"
         },
         {
             "name": "sebastian/lines-of-code",
@@ -9578,8 +9824,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-07-03T04:58:38+00:00",
-            "published-time": "2024-07-03T04:58:50+00:00"
+            "time": "2024-07-03T04:58:38+00:00"
         },
         {
             "name": "sebastian/object-enumerator",
@@ -9637,8 +9882,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-07-03T05:00:13+00:00",
-            "published-time": "2024-07-03T05:00:34+00:00"
+            "time": "2024-07-03T05:00:13+00:00"
         },
         {
             "name": "sebastian/object-reflector",
@@ -9694,8 +9938,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-07-03T05:01:32+00:00",
-            "published-time": "2024-07-03T05:01:45+00:00"
+            "time": "2024-07-03T05:01:32+00:00"
         },
         {
             "name": "sebastian/recursion-context",
@@ -9771,8 +10014,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-08-13T04:42:22+00:00",
-            "published-time": "2025-08-13T04:42:55+00:00"
+            "time": "2025-08-13T04:42:22+00:00"
         },
         {
             "name": "sebastian/type",
@@ -9841,8 +10083,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2025-08-09T06:55:48+00:00",
-            "published-time": "2025-08-09T07:00:14+00:00"
+            "time": "2025-08-09T06:55:48+00:00"
         },
         {
             "name": "sebastian/version",
@@ -9896,8 +10137,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-10-09T05:16:32+00:00",
-            "published-time": "2024-10-09T05:17:00+00:00"
+            "time": "2024-10-09T05:16:32+00:00"
         },
         {
             "name": "staabm/side-effects-detector",
@@ -9949,8 +10189,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-10-20T05:08:20+00:00",
-            "published-time": "2024-10-20T05:09:39+00:00"
+            "time": "2024-10-20T05:08:20+00:00"
         },
         {
             "name": "theseer/tokenizer",
@@ -10000,8 +10239,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2025-11-17T20:03:58+00:00",
-            "published-time": "2025-11-17T20:04:52+00:00"
+            "time": "2025-11-17T20:03:58+00:00"
         }
     ],
     "aliases": [],
@@ -10017,5 +10255,5 @@
         "ext-pdo": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }

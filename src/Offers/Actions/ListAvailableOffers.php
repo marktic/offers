@@ -37,6 +37,8 @@ class ListAvailableOffers extends AbstractRedemptionAction
             '(o.valid_until IS NULL OR o.valid_until >= ?)',
             '(o.max_claims IS NULL OR o.claimed_count < o.max_claims)',
             '(o.redemption_limit IS NULL OR o.redeemed_count < o.redemption_limit)',
+            "(o.type <> 'unique_code' OR EXISTS (SELECT 1 FROM " . $this->codesTable()
+                . ' uc WHERE uc.offer_id = o.id AND uc.redemption_id IS NULL))',
         ];
         $parameters = ['active', $this->now(), $this->now()];
         if (array_key_exists('tenant', $filters)) {
@@ -104,9 +106,9 @@ class ListAvailableOffers extends AbstractRedemptionAction
         $partners = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
         $sql = 'SELECT o.* FROM ' . $offers . ' o INNER JOIN ' . $partners . ' p ON p.id = o.partner_id'
             . ' WHERE ' . implode(' AND ', $conditions)
-            . ' ORDER BY o.featured DESC, o.position ASC, o.name ASC LIMIT ? OFFSET ?';
-        $rows = $this->database()->fetchAll($sql, [...$parameters, $perPage, ($page - 1) * $perPage]);
+            . ' ORDER BY o.featured DESC, o.position ASC, o.name ASC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage);
+        $rows = $this->database()->fetchAll($sql, $parameters);
 
-        return array_map(static fn (array $row): Offer => new Offer($row), $rows);
+        return array_map(fn (array $row): Offer => $this->hydrateOffer($row), $rows);
     }
 }

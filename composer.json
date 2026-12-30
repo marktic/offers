@@ -32,7 +32,10 @@
     "bytic/controllers": "^1.0|^2.0",
     "bytic/controllers-extra": "^1.0|^2.0",
     "bytic/form": "^1.0|^2.0",
-    "bytic/admin-base": "^1.0|^2.0"
+    "bytic/admin-base": "^1.0|^2.0",
+    "bytic/orm-filters": "^1.0|^2.0",
+    "bytic/translation": "^1.0|^2.0",
+    "bytic/event-dispatcher": "^1.0|^2.0"
   },
   "require-dev": {
     "phpunit/phpunit": "^11.5"

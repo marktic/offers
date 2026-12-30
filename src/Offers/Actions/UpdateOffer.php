@@ -44,6 +44,7 @@ class UpdateOffer extends AbstractRedemptionAction
             'max_claims',
             'redemption_limit',
             'redemption_limit_per_user',
+            'limit_period',
             'featured',
             'position',
             'eligibility',
@@ -76,6 +77,16 @@ class UpdateOffer extends AbstractRedemptionAction
 
             if (array_key_exists('slug', $attributes) || array_key_exists('name', $attributes)) {
                 $data['slug'] = $this->slug((string) ($attributes['slug'] ?? $attributes['name']));
+            }
+
+            if (isset($data['slug'])) {
+                $data['slug'] = $this->availableSlug(
+                    $data['slug'],
+                    isset($attributes['slug']),
+                    $tenantType,
+                    $tenantId,
+                    $id,
+                );
             }
 
             $partnerId = isset($attributes['partner_id'])
@@ -158,6 +169,15 @@ class UpdateOffer extends AbstractRedemptionAction
                     }
                 }
             }
+            if (array_key_exists('limit_period', $attributes) || array_key_exists('redemption_limit_per_user', $data)) {
+                $limits = array_replace($current, $data);
+                $data['limit_period'] = $this->limitPeriod(
+                    array_key_exists('limit_period', $attributes)
+                        ? $attributes['limit_period']
+                        : ($limits['redemption_limit_per_user'] === null ? null : $current['limit_period']),
+                    $limits['redemption_limit_per_user'] === null ? null : (int) $limits['redemption_limit_per_user'],
+                );
+            }
             foreach (['eligibility', 'metadata'] as $field) {
                 if (array_key_exists($field, $attributes)) {
                     if (!is_array($attributes[$field])) {
@@ -220,7 +240,7 @@ class UpdateOffer extends AbstractRedemptionAction
 
             $updated = array_replace($current, $data, ['updated_at' => $data['updated_at'] ?? $current['updated_at']]);
 
-            return new Offer($updated);
+            return $this->hydrateOffer($updated);
         });
     }
 

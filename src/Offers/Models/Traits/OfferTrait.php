@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Marktic\Offers\Offers\Models\Traits;
 
 use ByTIC\MediaLibrary\HasMedia\HasMediaTrait;
+use ByTIC\MediaLibrary\MediaRepository\MediaRepository;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Marktic\Offers\Codes\Actions\CountOfferCodes;
 use Marktic\Offers\Offers\Types\OfferStatus;
 use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\AbstractBase\Models\Tenancy\HasTenantRecord;
@@ -19,12 +21,26 @@ trait OfferTrait
     use HasMediaTrait;
     use HasTenantRecord;
 
+    /** Plain text: escape it before printing. */
+    public function getName(): string
+    {
+        return (string) $this->name;
+    }
+
     public function registerMediaConversions(): void
     {
         $this->addMediaConversion('thumb')
-            ->width(640)
-            ->height(480)
-            ->performOnCollections('covers', 'images');
+            ->performOnCollections('covers', 'images')
+            ->fit(640, 360);
+    }
+
+    public function registerMediaCollections(MediaRepository $mediaRepository): void
+    {
+        foreach (['covers', 'images'] as $collection) {
+            $constraint = $mediaRepository->getCollection($collection)->getConstraint();
+            $constraint->minWidth = 640;
+            $constraint->minHeight = 360;
+        }
     }
 
     public function isPublished(): bool
@@ -53,7 +69,13 @@ trait OfferTrait
     {
         return $this->isActive($at)
             && !$this->hasReachedClaimLimit()
-            && !$this->hasReachedRedemptionLimit();
+            && !$this->hasReachedRedemptionLimit()
+            && ($this->type !== OfferType::UniqueCode || $this->hasFreeCodes());
+    }
+
+    public function hasFreeCodes(): bool
+    {
+        return (new CountOfferCodes())->handle($this)->free() > 0;
     }
 
     public function isAvailable(?DateTimeInterface $at = null): bool
