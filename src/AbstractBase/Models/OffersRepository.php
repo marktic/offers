@@ -13,6 +13,12 @@ abstract class OffersRepository extends RecordManager
 {
     use HasTranslations;
 
+    /** Used for URLs, translations and finding the repository by name. */
+    protected function generateController(): string
+    {
+        return static::CONTROLLER;
+    }
+
     protected function getTranslateRoot(): string
     {
         return $this->getController();
