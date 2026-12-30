@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Marktic\Offers\Bundle\Admin\Controllers;
 
-use Marktic\Offers\Redemptions\Actions\ListRedemptions;
+use Marktic\Offers\Utility\OffersModels;
 use Nip\Controllers\Response\ResponsePayload;
 
 /**
@@ -14,13 +14,25 @@ trait RedemptionsControllerTrait
 {
     use AbstractControllerTrait;
 
+    /** Claims of all the tenant's offers. */
     public function index()
     {
+        $redemptions = OffersModels::redemptions();
+        $query = $redemptions->paramsToQuery()->orderBy('id DESC');
         $tenant = $this->getOffersTenantFromRequest();
-        $items = (new ListRedemptions())->handle($tenant !== null ? ['tenant' => $tenant] : []);
-        $this->payload()->set('items', $items);
-        $this->payload()->setView('index');
+        if ($tenant !== null) {
+            $offers = OffersModels::offers()->newTenantQuery($tenant->getManager()->getMorphName(), $tenant->id);
+            $offers->setCols('id');
+            $query->where('offer_id IN ?', $offers);
+        }
 
-        return $this->payload();
+        $claims = $this->paginateQuery($redemptions, $query, $redemptions->getURL());
+        $claims->loadRelation('Offer');
+
+        $this->payload()->with([
+            'items' => $claims,
+            'claimants' => $this->offersClaimants($claims),
+            'title' => $redemptions->getLabel('title'),
+        ]);
     }
 }

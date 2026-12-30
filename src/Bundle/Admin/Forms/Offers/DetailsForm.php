@@ -19,7 +19,8 @@ use Nip\Records\Record;
 
 /**
  * Hosts replace the raw eligibility rules by overriding addEligibilityElements()
- * and eligibilityRules() in a subclass returned from getModelFormClass().
+ * and eligibilityRules() in a subclass returned from getModelFormClass(), and
+ * the view mkt_offers-offers/modules/form/eligibility.
  */
 class DetailsForm extends FormModel
 {
@@ -28,6 +29,7 @@ class DetailsForm extends FormModel
         parent::initialize();
 
         $this->setAttrib('id', 'mkt-offers-offer-form');
+        $this->removeClass('form-horizontal');
 
         $this->addInput('name', $this->getModelLabel('name'), true);
         $this->addSelectWithOptions('partner_id', $this->getModelLabel('partner_id'), true, $this->partnerOptions());
@@ -66,7 +68,22 @@ class DetailsForm extends FormModel
             $this->enumOptions(OfferStatus::cases(), 'status'),
         );
 
+        foreach (['max_claims', 'redemption_limit', 'redemption_limit_per_user'] as $name) {
+            $this->getElement($name)->setAttrib('min', '1');
+        }
+
         $this->addButton('save', $this->getModelMessage('submit'));
+    }
+
+    /**
+     * Fields shown together at the end of the form. A host that doesn't use them
+     * returns fewer; fields that aren't shown are saved empty.
+     *
+     * @return list<string>
+     */
+    public function moreFields(): array
+    {
+        return ['slug', 'discount_type', 'discount_value', 'currency', 'redemption_limit', 'position'];
     }
 
     protected function addEligibilityElements(): void

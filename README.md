@@ -304,10 +304,28 @@ admin views and redemption actions to authorized callers; package actions are
 not a substitute for host access control. The views use the host's
 template/view environment and translation service.
 
-The admin offer form shows the eligibility rules as JSON. To offer your own
-fields, extend `Bundle\Admin\Forms\Offers\DetailsForm`, override
-`addEligibilityElements()` and `eligibilityRules()`, and return the class from
-your controller.
+The admin pages list, show and edit offers and partners, manage an offer's
+images and unique codes, and list the claims. The host's controllers extend its
+own models controller, which needs `getRecordPaginator()` from
+`bytic/controllers-extra`, and use the traits from `Bundle\Admin\Controllers`.
+Besides `getOffersTenantFromRequest()`, a host can fill in:
+
+- `offersClaimants()`: the people who claimed, by redemption id. Each needs
+  `getName()` and `getURL()`. Without it the pages show the subject type and id.
+- the view `mkt_offers-offers/modules/item/audience`: who can claim, as text.
+  By default it only tells whether the offer has rules.
+- the offer form. By default it shows the eligibility rules as JSON. For your
+  own fields, extend `Bundle\Admin\Forms\Offers\DetailsForm`, override
+  `addEligibilityElements()` and `eligibilityRules()`, return the class from
+  your controller, and replace the view
+  `mkt_offers-offers/modules/form/eligibility`. Override `moreFields()` to hide
+  fields that you don't use.
+
+Put a replaced view at the same path in a view folder of the host.
+
+Deleting an offer and adding or removing codes only work with a POST from the
+host's own pages, checked by `Utility\SameOriginRequest`. An offer that was
+claimed and a partner that has offers can't be deleted.
 
 ## Database connection
 
