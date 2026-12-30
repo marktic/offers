@@ -23,4 +23,5 @@ return [
     'mkt_offers-partners.images.title' => 'Images',
     'mkt_offers-partners.images.upload' => 'Upload images',
     'mkt_offers-partners.images.empty' => 'No images have been added.',
+    'mkt_offers-partners.messages.delete.offers' => 'This partner has offers, so it can’t be deleted. Set it to inactive instead.',
 ];

@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'mkt_offers-partners.labels.title' => 'Parteneri',
+    'mkt_offers-partners.labels.title.singular' => 'Partener',
+    'mkt_offers-partners.labels.add' => 'Adaugă partener',
+    'mkt_offers-partners.messages.add' => 'Partenerul a fost adăugat.',
+    'mkt_offers-partners.messages.edit' => 'Partenerul a fost salvat.',
+    'mkt_offers-partners.messages.delete' => 'Partenerul a fost șters.',
+    'mkt_offers-partners.messages.dnx' => 'Nu există parteneri.',
+    'mkt_offers-partners.messages.form.submit' => 'Salvează',
+    'mkt_offers-partners.labels.id' => 'ID',
+    'mkt_offers-partners.labels.uuid' => 'UUID',
+    'mkt_offers-partners.labels.name' => 'Nume',
+    'mkt_offers-partners.labels.slug' => 'Slug',
+    'mkt_offers-partners.labels.description' => 'Descriere',
+    'mkt_offers-partners.labels.website' => 'Site web',
+    'mkt_offers-partners.labels.status' => 'Status',
+    'mkt_offers-partners.labels.status.active' => 'Activ',
+    'mkt_offers-partners.labels.status.inactive' => 'Inactiv',
+    'mkt_offers-partners.labels.created_at' => 'Creat la',
+    'mkt_offers-partners.labels.updated_at' => 'Modificat la',
+    'mkt_offers-partners.images.title' => 'Imagini',
+    'mkt_offers-partners.images.upload' => 'Încarcă imagini',
+    'mkt_offers-partners.images.empty' => 'Nu a fost adăugată nicio imagine.',
+    'mkt_offers-partners.messages.delete.offers' => 'Partenerul are oferte, deci nu poate fi șters. Îl poți face inactiv.',
+];
