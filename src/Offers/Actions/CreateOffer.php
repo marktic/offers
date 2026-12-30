@@ -12,10 +12,8 @@ use Marktic\Offers\Offers\Models\Offer;
 use Marktic\Offers\Offers\Types\OfferStatus;
 use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\Redemptions\Actions\AbstractRedemptionAction;
-use Marktic\Offers\Redemptions\Exceptions\OfferNotFound;
 use Marktic\Offers\Utility\OffersModels;
 use Nip\Records\Record;
-use RuntimeException;
 
 class CreateOffer extends AbstractRedemptionAction
 {
@@ -150,36 +148,17 @@ class CreateOffer extends AbstractRedemptionAction
             $featured,
             $position,
         ): Offer {
-            $partnersTable = $this->table(OffersModels::PARTNERS, \Marktic\Offers\Partners\Models\Partners::TABLE);
-            $partnerSql = 'SELECT id FROM ' . $partnersTable . ' WHERE id = ?';
-            $partnerParameters = [$partnerId];
-            if ($tenant !== null) {
-                $partnerSql .= ' AND tenant = ? AND tenant_id = ?';
-                $partnerParameters[] = $tenant->getManager()->getMorphName();
-                $partnerParameters[] = $tenant->id;
-            } else {
-                $partnerSql .= ' AND tenant IS NULL AND tenant_id IS NULL';
-            }
-            $partner = $this->database()->fetchOne(
-                $partnerSql,
-                $partnerParameters,
-            );
-            if ($partner === false) {
-                throw new OfferNotFound('Offer partner not found.');
-            }
-            $this->assertCategoriesBelongToTenant(
-                $categoryIds,
-                $tenant?->getManager()->getMorphName(),
-                $tenant?->id,
-            );
-
-            $slug = $this->availableSlug($slug, isset($attributes['slug']), $tenant?->getManager()->getMorphName(), $tenant?->id);
+            $tenantType = $tenant?->getManager()->getMorphName();
+            $this->assertPartnerInTenant($partnerId, $tenantType, $tenant?->id);
+            $categories = $this->categoriesInTenant($categoryIds, $tenantType, $tenant?->id);
+            $slug = $this->availableSlug($slug, isset($attributes['slug']), $tenantType, $tenant?->id);
 
             $now = $this->now();
-            $offerData = [
+            $offer = OffersModels::offers()->getNew();
+            $offer->fill([
                 'uuid' => $this->uuid(),
                 'tenant_id' => $tenant?->id,
-                'tenant' => $tenant?->getManager()->getMorphName(),
+                'tenant' => $tenantType,
                 'partner_id' => $partnerId,
                 'name' => $name,
                 'slug' => $slug,
@@ -207,27 +186,13 @@ class CreateOffer extends AbstractRedemptionAction
                 'metadata' => json_encode($metadata, JSON_THROW_ON_ERROR),
                 'created_at' => $now,
                 'updated_at' => $now,
-            ];
-            $offersTable = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
-            $columns = array_keys($offerData);
-            $sql = 'INSERT INTO ' . $offersTable . ' (' . implode(', ', $columns) . ') VALUES ('
-                . implode(', ', array_fill(0, count($columns), '?')) . ')';
-            $this->database()->execute($sql, array_values($offerData));
-            $offerId = (int) $this->database()->lastInsertId();
-
-            $pivotTable = $this->table(
-                OffersModels::OFFER_CATEGORIES,
-                OffersModels::OFFER_CATEGORIES_TABLE,
-            );
-            foreach ($categoryIds as $categoryId) {
-                $this->database()->execute(
-                    'INSERT INTO ' . $pivotTable
-                    . ' (offer_id, category_id, created_at, updated_at) VALUES (?, ?, ?, ?)',
-                    [$offerId, $categoryId, $now, $now],
-                );
+            ]);
+            $offer->insert();
+            if ($categoryIds !== []) {
+                $this->saveCategories($offer, $categories);
             }
 
-            return $this->hydrateOffer(['id' => $offerId] + $offerData);
+            return $offer;
         });
     }
 
@@ -276,35 +241,6 @@ class CreateOffer extends AbstractRedemptionAction
         }
 
         return array_values($ids);
-    }
-
-    private function assertCategoriesBelongToTenant(
-        array $categoryIds,
-        ?string $tenantType,
-        int|string|null $tenantId,
-    ): void
-    {
-        if ($categoryIds === []) {
-            return;
-        }
-
-        $categories = $this->table(OffersModels::CATEGORIES, \Marktic\Offers\Categories\Models\Categories::TABLE);
-        $placeholders = implode(', ', array_fill(0, count($categoryIds), '?'));
-        $tenantCondition = $tenantType === null && $tenantId === null
-            ? 'tenant IS NULL AND tenant_id IS NULL'
-            : 'tenant = ? AND tenant_id = ?';
-        $parameters = $categoryIds;
-        if ($tenantType !== null || $tenantId !== null) {
-            $parameters[] = $tenantType;
-            $parameters[] = $tenantId;
-        }
-        $rows = $this->database()->fetchAll(
-            'SELECT id FROM ' . $categories . ' WHERE id IN (' . $placeholders . ') AND ' . $tenantCondition,
-            $parameters,
-        );
-        if (count($rows) !== count($categoryIds)) {
-            throw new OfferNotFound('Offer category not found.');
-        }
     }
 
     private function slug(string $value): string

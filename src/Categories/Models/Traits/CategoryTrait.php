@@ -48,7 +48,7 @@ trait CategoryTrait
         }
         $providedSlug = array_key_exists('slug', $attributes);
         $baseSlug = $slug;
-        for ($suffix = 2; self::slugExists($manager, $slug, $tenant); ++$suffix) {
+        for ($suffix = 2; $manager->slugExists($slug, $tenant?->getManager()->getMorphName(), $tenant?->id); ++$suffix) {
             if ($providedSlug) {
                 throw new InvalidArgumentException('The catalog slug is already in use.');
             }
@@ -153,19 +153,6 @@ trait CategoryTrait
         }
 
         return rtrim(substr($slug, 0, 255), '-');
-    }
-
-    private static function slugExists(\Nip\Records\RecordManager $manager, string $slug, ?Record $tenant): bool
-    {
-        $query = $manager->newQuery()->where('slug = ?', $slug);
-        if ($tenant === null) {
-            $query->where('tenant IS NULL')->where('tenant_id IS NULL');
-        } else {
-            $query->where('tenant = ?', $tenant->getManager()->getMorphName())
-                ->where('tenant_id = ?', $tenant->id);
-        }
-
-        return $manager->findOneByQuery($query) !== null;
     }
 
     private static function uuid(): string

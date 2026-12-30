@@ -28,13 +28,13 @@ final class UniqueCodesTest extends DatabaseTestCase
 
         self::assertSame(2, $result->added);
         self::assertSame(2, $result->skipped);
-        self::assertSame(4, (new CountOfferCodes($this->connection))->handle($offer)->total);
+        self::assertSame(4, (new CountOfferCodes())->handle($offer)->total);
     }
 
     public function testEachClaimTakesTheNextCodeUntilNoneAreLeft(): void
     {
         $offer = $this->uniqueOffer("A1\nA2");
-        self::assertCount(1, (new ListAvailableOffers($this->connection))->handle());
+        self::assertCount(1, (new ListAvailableOffers())->handle());
 
         $codes = [
             $this->claimAction()->handle($offer->id, 'members', '7')->redemption->code,
@@ -42,9 +42,9 @@ final class UniqueCodesTest extends DatabaseTestCase
         ];
 
         self::assertSame(['A1', 'A2'], $codes);
-        $counts = (new CountOfferCodes($this->connection))->handle($offer);
+        $counts = (new CountOfferCodes())->handle($offer);
         self::assertSame([2, 0], [$counts->claimed, $counts->free()]);
-        self::assertSame([], (new ListAvailableOffers($this->connection))->handle());
+        self::assertSame([], (new ListAvailableOffers())->handle());
 
         try {
             $this->claimAction()->handle($offer->id, 'members', '9');
@@ -63,21 +63,21 @@ final class UniqueCodesTest extends DatabaseTestCase
             'id',
         ));
 
-        self::assertSame(1, (new RemoveOfferCodes($this->connection))->handle($offer->id, $ids));
+        self::assertSame(1, (new RemoveOfferCodes())->handle($offer->id, $ids));
         self::assertSame('A1', $this->database->fetchColumn('SELECT code FROM mkt_offers_codes'));
 
         $this->expectException(RedemptionStateException::class);
-        (new CancelRedemption($this->connection))->handle($receipt->token, 'members', '7');
+        (new CancelRedemption())->handle($receipt->token, 'members', '7');
     }
 
     public function testCodesBelongToTheTenantsUniqueCodeOffers(): void
     {
         $offer = $this->createOffer(['type' => 'unique_code', 'code' => null], $this->tenant(1));
         try {
-            (new AddOfferCodes($this->connection))->handle($offer->id, CodeList::fromText('A1'), $this->tenant(2));
+            (new AddOfferCodes())->handle($offer->id, CodeList::fromText('A1'), $this->tenant(2));
             self::fail('Another tenant must not add codes.');
         } catch (OfferNotFound) {
-            self::assertSame(0, (new CountOfferCodes($this->connection))->handle($offer)->total);
+            self::assertSame(0, (new CountOfferCodes())->handle($offer)->total);
         }
 
         $this->expectException(InvalidArgumentException::class);
@@ -88,7 +88,7 @@ final class UniqueCodesTest extends DatabaseTestCase
     {
         $offer = $this->uniqueOffer('A1');
 
-        (new DeleteOffer($this->connection))->handle($offer->id);
+        (new DeleteOffer())->handle($offer->id);
 
         self::assertSame(0, (int) $this->database->fetchColumn('SELECT COUNT(*) FROM mkt_offers_codes'));
     }
@@ -110,6 +110,6 @@ final class UniqueCodesTest extends DatabaseTestCase
 
     private function add(Offer $offer, string $codes): \Marktic\Offers\Codes\Actions\AddOfferCodesResult
     {
-        return (new AddOfferCodes($this->connection))->handle($offer->id, CodeList::fromText($codes));
+        return (new AddOfferCodes())->handle($offer->id, CodeList::fromText($codes));
     }
 }

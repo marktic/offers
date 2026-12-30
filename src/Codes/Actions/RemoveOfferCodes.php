@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Marktic\Offers\Codes\Actions;
 
 use InvalidArgumentException;
+use Marktic\Offers\Utility\OffersModels;
 use Nip\Records\Record;
 
 /** Removes codes that nobody claimed. Claimed codes are part of the claim history and stay. */
@@ -27,10 +28,7 @@ class RemoveOfferCodes extends AbstractCodeAction
             $this->lockOffer($offerId, $tenant);
             $removed = 0;
             foreach (array_chunk(array_values(array_unique($codeIds)), 500) as $ids) {
-                $where = ' FROM ' . $this->codesTable() . ' WHERE offer_id = ? AND redemption_id IS NULL AND id IN ('
-                    . $this->placeholders(count($ids)) . ')';
-                $removed += (int) $this->database()->fetchColumn('SELECT COUNT(*)' . $where, [$offerId, ...$ids]);
-                $this->database()->execute('DELETE' . $where, [$offerId, ...$ids]);
+                $removed += OffersModels::codes()->removeFree($offerId, $ids);
             }
 
             return $removed;

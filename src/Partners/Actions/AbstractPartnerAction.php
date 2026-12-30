@@ -4,20 +4,15 @@ declare(strict_types=1);
 
 namespace Marktic\Offers\Partners\Actions;
 
-use Marktic\Offers\Partners\Models\Partner;
 use Marktic\Offers\Partners\Models\Partners;
 use Marktic\Offers\Utility\OffersModels;
+use Nip\Records\RecordManager;
 
 abstract class AbstractPartnerAction extends AbstractCatalogAction
 {
-    protected function catalogTable(): string
+    protected function repository(): Partners|RecordManager
     {
-        return $this->table(OffersModels::PARTNERS, Partners::TABLE);
-    }
-
-    protected function modelClass(): string
-    {
-        return OffersModels::partners()->getModel();
+        return OffersModels::partners();
     }
 
     protected function entityName(): string

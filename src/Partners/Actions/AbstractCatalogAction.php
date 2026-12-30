@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace Marktic\Offers\Partners\Actions;
 
 use InvalidArgumentException;
-use Nip\Records\Record;
+use Marktic\Offers\Categories\Models\Categories;
+use Marktic\Offers\Partners\Models\Partners;
 use Marktic\Offers\Redemptions\Actions\AbstractRedemptionAction;
+use Nip\Records\Record;
+use Nip\Records\RecordManager;
 use RuntimeException;
 
 abstract class AbstractCatalogAction extends AbstractRedemptionAction
 {
-    abstract protected function catalogTable(): string;
-
-    abstract protected function modelClass(): string;
+    abstract protected function repository(): Partners|Categories|RecordManager;
 
     abstract protected function entityName(): string;
 
@@ -28,27 +29,20 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         $data = $this->validateAttributes($attributes);
 
         return $this->transaction(function () use ($id, $data, $tenant): object {
-            $current = $this->lockRecord($id, $tenant);
-            if (isset($data['slug'])) {
-                $this->assertSlugAvailable(
-                    $this->catalogTable(),
-                    $data['slug'],
-                    $id,
-                    $current['tenant_id'],
-                    $current['tenant'],
-                );
+            $record = $this->repository()->lockById($id, $tenant)
+                ?? throw new RuntimeException(ucfirst($this->entityName()) . ' not found.');
+            if (
+                isset($data['slug'])
+                && $this->repository()->slugExists($data['slug'], $record->tenant, $record->tenant_id, $id)
+            ) {
+                throw new InvalidArgumentException('The ' . $this->entityName() . ' slug is already in use.');
             }
             if ($data !== []) {
-                $data['updated_at'] = $this->now();
-                $sets = array_map(static fn (string $field): string => $field . ' = ?', array_keys($data));
-                $this->database()->execute(
-                    'UPDATE ' . $this->catalogTable() . ' SET ' . implode(', ', $sets) . ' WHERE id = ?',
-                    [...array_values($data), $id],
-                );
+                $record->fill($data + ['updated_at' => $this->now()]);
+                $record->update();
             }
-            $class = $this->modelClass();
 
-            return new $class(array_replace($current, $data));
+            return $record;
         });
     }
 
@@ -61,8 +55,7 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         if (array_diff(array_keys($filters), $allowed) !== []) {
             throw new InvalidArgumentException('Unsupported ' . $this->entityName() . ' filters.');
         }
-        $conditions = [];
-        $values = [];
+        $query = $this->repository()->newQuery();
         foreach ($filters as $field => $value) {
             if ($field === 'tenant') {
                 if (
@@ -72,21 +65,15 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
                 ) {
                     throw new InvalidArgumentException('tenant must be a host record.');
                 }
-                $conditions[] = 'tenant = ? AND tenant_id = ?';
-                $values[] = $value->getManager()->getMorphName();
-                $values[] = $value->id;
+                $query->where('tenant = ?', $value->getManager()->getMorphName())->where('tenant_id = ?', $value->id);
                 continue;
             }
             $validated = $this->validateAttributes([$field => $value]);
-            $conditions[] = $field . ' = ?';
-            $values[] = $validated[$field];
+            $query->where($field . ' = ?', $validated[$field]);
         }
-        $sql = 'SELECT * FROM ' . $this->catalogTable()
-            . ($conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions))
-            . ' ORDER BY id ASC LIMIT ' . $limit . ' OFFSET ' . $offset;
-        $class = $this->modelClass();
+        $query->order(['id', 'asc'])->limit($offset, $limit);
 
-        return array_map(static fn (array $row): object => new $class($row), $this->database()->fetchAll($sql, $values));
+        return array_values($this->repository()->findByQuery($query)->all());
     }
 
     private function validateAttributes(array $attributes): array
@@ -183,82 +170,10 @@ abstract class AbstractCatalogAction extends AbstractRedemptionAction
         return $data;
     }
 
-    private function assertSlugAvailable(
-        string $table,
-        string $slug,
-        ?int $exceptId = null,
-        int|string|null $tenantId = null,
-        ?string $tenantType = null,
-    ): void
-    {
-        if ($this->slugExists($table, $slug, $exceptId, $tenantId, $tenantType)) {
-            throw new InvalidArgumentException('The ' . $this->entityName() . ' slug is already in use.');
-        }
-    }
-
-    private function slugExists(
-        string $table,
-        string $slug,
-        ?int $exceptId = null,
-        int|string|null $tenantId = null,
-        ?string $tenantType = null,
-    ): bool
-    {
-        $where = 'slug = ?';
-        $parameters = [$slug];
-        if ($tenantType === null && $tenantId === null) {
-            $where .= ' AND tenant IS NULL AND tenant_id IS NULL';
-        } else {
-            $where .= ' AND tenant = ? AND tenant_id = ?';
-            $parameters[] = $tenantType;
-            $parameters[] = $tenantId;
-        }
-        if ($exceptId !== null) {
-            $where .= ' AND id <> ?';
-            $parameters[] = $exceptId;
-        }
-
-        return $this->fetchRow(
-            'SELECT id FROM ' . $table . ' WHERE ' . $where,
-            $parameters,
-        ) !== false;
-    }
-
-    private function lockRecord(int $id, ?Record $tenant = null): array
-    {
-        $table = $this->catalogTable();
-        if ($this->driver() === 'sqlite') {
-            $this->database()->execute('UPDATE ' . $table . ' SET id = id WHERE id = ?', [$id]);
-        } elseif (!in_array($this->driver(), ['mysql', 'pgsql'], true)) {
-            throw new RuntimeException('Catalog locking is supported only with MySQL, PostgreSQL, or SQLite.');
-        }
-        $where = 'id = ?';
-        $parameters = [$id];
-        if ($tenant !== null) {
-            $where .= ' AND tenant = ? AND tenant_id = ?';
-            $parameters[] = $tenant->getManager()->getMorphName();
-            $parameters[] = $tenant->id;
-        }
-        $row = $this->fetchRow(
-            'SELECT * FROM ' . $table . ' WHERE ' . $where . ($this->driver() === 'sqlite' ? '' : ' FOR UPDATE'),
-            $parameters,
-        );
-        if ($row === false) {
-            throw new RuntimeException(ucfirst($this->entityName()) . ' not found.');
-        }
-
-        return $row;
-    }
-
     private function assertId(int $id): void
     {
         if ($id < 1) {
             throw new InvalidArgumentException(ucfirst($this->entityName()) . ' id must be positive.');
         }
-    }
-
-    private function fetchRow(string $sql, array $parameters): array|false
-    {
-        return $this->database()->fetchOne($sql, $parameters);
     }
 }

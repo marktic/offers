@@ -311,8 +311,9 @@ your controller.
 
 ## Database connection
 
-Actions use the configured host connection, or the one passed to their
-constructor. Both `PDO` and the `mysqli` handle of `bytic/database` work.
+The models use the host connection named in `database.connection`. Actions read
+and save through the models, so they take no connection of their own. To group
+several actions, use `OffersModels::offers()->transaction(fn () => ...)`.
 
 ## Tests
 

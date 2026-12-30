@@ -21,6 +21,22 @@ trait OfferTrait
     use HasMediaTrait;
     use HasTenantRecord;
 
+    /** Queries return every value as a string. */
+    public function getCasts(): array
+    {
+        return $this->casts + [
+            'id' => 'int',
+            'partner_id' => 'int',
+            'max_claims' => 'int',
+            'redemption_limit' => 'int',
+            'redemption_limit_per_user' => 'int',
+            'claimed_count' => 'int',
+            'redeemed_count' => 'int',
+            'featured' => 'int',
+            'position' => 'int',
+        ];
+    }
+
     /** Plain text: escape it before printing. */
     public function getName(): string
     {

@@ -25,36 +25,31 @@ class ListRedemptions extends AbstractRedemptionAction
             throw new InvalidArgumentException('subject_type and subject_id must be provided together.');
         }
 
-        $conditions = [];
-        $parameters = [];
+        $query = OffersModels::redemptions()->newQuery();
         if (array_key_exists('tenant', $filters)) {
             $tenant = $filters['tenant'];
             if (!$tenant instanceof Record || (int) $tenant->id < 1) {
                 throw new InvalidArgumentException('tenant must be a host record.');
             }
-            $offers = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
-            $conditions[] = 'offer_id IN (SELECT id FROM ' . $offers . ' WHERE tenant = ? AND tenant_id = ?)';
-            $parameters[] = $tenant->getManager()->getMorphName();
-            $parameters[] = $tenant->id;
+            $query->where('offer_id IN ?', OffersModels::offers()
+                ->newTenantQuery($tenant->getManager()->getMorphName(), $tenant->id)
+                ->setCols('id'));
         }
         if (isset($filters['offer_id'])) {
             $offerId = filter_var($filters['offer_id'], FILTER_VALIDATE_INT);
             if ($offerId === false || $offerId < 1) {
                 throw new InvalidArgumentException('offer_id must be positive.');
             }
-            $conditions[] = 'offer_id = ?';
-            $parameters[] = $offerId;
+            $query->where('offer_id = ?', $offerId);
         }
         if (isset($filters['subject_type'])) {
             $this->assertSubject((string) $filters['subject_type'], (string) $filters['subject_id']);
-            $conditions[] = 'subject_type = ? AND subject_id = ?';
-            $parameters[] = $filters['subject_type'];
-            $parameters[] = $filters['subject_id'];
+            $query->where('subject_type = ?', (string) $filters['subject_type'])
+                ->where('subject_id = ?', (string) $filters['subject_id']);
         }
         if (isset($filters['status'])) {
             RedemptionStatus::from((string) $filters['status']);
-            $conditions[] = 'status = ?';
-            $parameters[] = $filters['status'];
+            $query->where('status = ?', $filters['status']);
         }
 
         $page = filter_var($filters['page'] ?? 1, FILTER_VALIDATE_INT);
@@ -62,21 +57,13 @@ class ListRedemptions extends AbstractRedemptionAction
         if ($page === false || $page < 1 || $perPage === false || $perPage < 1 || $perPage > 100) {
             throw new InvalidArgumentException('Redemption listing page must be positive and per_page must be between 1 and 100.');
         }
-        $where = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
-        $redemptions = $this->table(
-            OffersModels::REDEMPTIONS,
-            \Marktic\Offers\Redemptions\Models\Redemptions::TABLE,
-        );
-        $rows = $this->database()->fetchAll(
-            'SELECT id, uuid, offer_id, subject_type, subject_id, code, status, claimed_at, redeemed_at, '
-            . 'cancelled_at, expires_at, metadata, created_at, updated_at FROM ' . $redemptions
-            . $where . ' ORDER BY claimed_at DESC LIMIT ' . $perPage . ' OFFSET ' . (($page - 1) * $perPage),
-            $parameters,
-        );
+        $query->order(['claimed_at', 'desc'], ['id', 'desc'])->limit(($page - 1) * $perPage, $perPage);
 
-        return array_map(
-            fn (array $row): \Marktic\Offers\Redemptions\Models\Redemption => $this->hydrateRedemption($row),
-            $rows,
-        );
+        $redemptions = [];
+        foreach (OffersModels::redemptions()->findByQuery($query) as $redemption) {
+            $redemptions[] = $this->withoutToken($redemption);
+        }
+
+        return $redemptions;
     }
 }

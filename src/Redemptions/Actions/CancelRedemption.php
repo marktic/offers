@@ -6,64 +6,47 @@ namespace Marktic\Offers\Redemptions\Actions;
 
 use Marktic\Offers\Offers\Types\OfferType;
 use Marktic\Offers\Offers\Types\RedemptionStatus;
+use Marktic\Offers\Redemptions\Exceptions\RedemptionNotFound;
 use Marktic\Offers\Redemptions\Exceptions\RedemptionStateException;
-use Marktic\Offers\Utility\OffersModels;
-use mysqli;
-use PDO;
+use Marktic\Offers\Redemptions\Models\Redemption;
 
 class CancelRedemption extends AbstractRedemptionAction
 {
-    public function __construct(PDO|mysqli|null $connection = null)
-    {
-        parent::__construct($connection);
-    }
-
-    public function handle(string $token, string $subjectType, string $subjectId): \Marktic\Offers\Redemptions\Models\Redemption
+    public function handle(string $token, string $subjectType, string $subjectId): Redemption
     {
         $this->assertSubject($subjectType, $subjectId);
         $tokenHash = $this->assertToken($token);
-        $reference = $this->findRedemptionForToken($tokenHash);
+        $found = $this->findRedemptionForToken($tokenHash);
 
-        return $this->transaction(function () use ($reference, $tokenHash, $subjectType, $subjectId) {
-            $offer = $this->lockOffer($reference['offer_id']);
-            $redemption = $this->lockRedemption($reference['offer_id'], $reference['id']);
+        return $this->transaction(function () use ($found, $tokenHash, $subjectType, $subjectId): Redemption {
+            $offer = $this->lockOffer($found->offer_id);
+            $redemption = $this->lockRedemption($found->offer_id, $found->id);
             $this->assertTokenMatches($redemption, $tokenHash);
-            if (
-                $redemption['subject_type'] !== $subjectType
-                || $redemption['subject_id'] !== $subjectId
-            ) {
-                throw new \Marktic\Offers\Redemptions\Exceptions\RedemptionNotFound('Redemption not found.');
+            if ($redemption->subject_type !== $subjectType || $redemption->subject_id !== $subjectId) {
+                throw new RedemptionNotFound('Redemption not found.');
             }
-            if ($redemption['status'] !== RedemptionStatus::Claimed->value) {
+            if (!$redemption->isClaimed()) {
                 throw new RedemptionStateException('Only a claimed redemption can be cancelled.');
             }
-            if ($offer['type'] === OfferType::UniqueCode) {
+            if ($offer->type === OfferType::UniqueCode) {
                 // The subject has seen the code, so giving the claim back would hand out a second one.
                 throw new RedemptionStateException('A claimed unique code cannot be cancelled.');
             }
-            if ((int) $offer['claimed_count'] < 1) {
+            if ($offer->claimed_count < 1) {
                 throw new RedemptionStateException('Offer claim counter is inconsistent.');
             }
 
-            $now = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s');
-            $redemptionsTable = $this->table(
-                OffersModels::REDEMPTIONS,
-                \Marktic\Offers\Redemptions\Models\Redemptions::TABLE,
-            );
-            $offersTable = $this->table(OffersModels::OFFERS, \Marktic\Offers\Offers\Models\Offers::TABLE);
-            $this->database()->execute(
-                'UPDATE ' . $redemptionsTable . ' SET status = ?, cancelled_at = ?, updated_at = ? WHERE id = ?',
-                [RedemptionStatus::Cancelled->value, $now, $now, $reference['id']],
-            );
-            $this->database()->execute(
-                'UPDATE ' . $offersTable . ' SET claimed_count = claimed_count - 1, updated_at = ? WHERE id = ?',
-                [$now, $reference['offer_id']],
-            );
-            $redemption['status'] = RedemptionStatus::Cancelled->value;
-            $redemption['cancelled_at'] = $now;
-            $redemption['updated_at'] = $now;
+            $now = $this->now();
+            $redemption->fill([
+                'status' => RedemptionStatus::Cancelled->value,
+                'cancelled_at' => $now,
+                'updated_at' => $now,
+            ]);
+            $redemption->update();
+            $offer->fill(['claimed_count' => $offer->claimed_count - 1, 'updated_at' => $now]);
+            $offer->update();
 
-            return $this->hydrateRedemption($redemption);
+            return $this->withoutToken($redemption);
         });
     }
 }

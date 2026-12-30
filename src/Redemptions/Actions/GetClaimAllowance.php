@@ -13,6 +13,6 @@ class GetClaimAllowance extends AbstractRedemptionAction
     {
         $this->assertSubject($subjectType, $subjectId);
 
-        return $this->claimAllowance($offer->getAttributes(), $subjectType, $subjectId);
+        return $this->claimAllowance($offer, $subjectType, $subjectId);
     }
 }

@@ -14,6 +14,6 @@ class ListFeaturedOffers extends AbstractRedemptionAction
             throw new \InvalidArgumentException('Featured offer limit must be between 1 and 100.');
         }
 
-        return (new ListAvailableOffers($this->connection))->handle(['featured' => true, 'per_page' => $limit]);
+        return (new ListAvailableOffers())->handle(['featured' => true, 'per_page' => $limit]);
     }
 }

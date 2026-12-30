@@ -7,10 +7,8 @@ namespace Marktic\Offers\Tests\Support;
 use Marktic\Offers\Offers\Actions\CreateOffer;
 use Marktic\Offers\Offers\Models\Offer;
 use Marktic\Offers\Redemptions\Actions\ClaimOffer;
-use Marktic\Offers\Redemptions\Actions\RedemptionConnection;
 use Marktic\Offers\Redemptions\Eligibility\EligibilityPolicyInterface;
 use Marktic\Offers\Utility\OffersModels;
-use mysqli;
 use Nip\Container\Container;
 use Nip\Database\Connections\Connection;
 use Nip\Database\Connections\ConnectionFactory;
@@ -21,16 +19,13 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Runs on an in-memory SQLite database. Set OFFERS_TEST_MYSQL_SOCKET to the
- * socket of a disposable MySQL server to run the same tests through mysqli,
- * the handle bytic/database gives the package in production. They drop and
- * recreate the tables of its `offers_test` database. Set
- * OFFERS_TEST_MYSQL_DATABASE to use another one, to run parts in parallel.
+ * socket of a disposable MySQL server to run the same tests the way they run in
+ * production. They drop and recreate the tables of its `offers_test` database.
+ * Set OFFERS_TEST_MYSQL_DATABASE to use another one, to run parts in parallel.
  */
 abstract class DatabaseTestCase extends TestCase
 {
-    protected PDO|mysqli $connection;
-
-    protected RedemptionConnection $database;
+    protected RawDatabase $database;
 
     protected function setUp(): void
     {
@@ -46,17 +41,16 @@ abstract class DatabaseTestCase extends TestCase
                 'database' => $database,
                 'prefix' => '',
             ]);
-            $this->connection = $host->getPdo();
             $pdo = new PDO('mysql:unix_socket=' . $socket . ';dbname=' . $database, 'root', '');
         } else {
-            $this->connection = $pdo = new PDO('sqlite::memory:');
+            $pdo = new PDO('sqlite::memory:');
             $host = new SqliteConnection($pdo);
         }
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
         $this->migrate($pdo, $socket !== null ? 'mysql' : 'sqlite');
         $this->useHostConnection($host);
-        $this->database = new RedemptionConnection($this->connection);
+        $this->database = new RawDatabase($pdo);
     }
 
     /** Repositories are shared between tests and keep their connection and loaded records. */
@@ -109,7 +103,7 @@ abstract class DatabaseTestCase extends TestCase
     /** @param array<string, mixed> $attributes */
     protected function createOffer(array $attributes = [], ?Record $tenant = null): Offer
     {
-        return (new CreateOffer($this->connection))->handle($attributes + [
+        return (new CreateOffer())->handle($attributes + [
             'partner_id' => $attributes['partner_id'] ?? $this->createPartner($tenant),
             'name' => 'Offer',
             'type' => 'discount_code',
@@ -121,7 +115,7 @@ abstract class DatabaseTestCase extends TestCase
 
     protected function claimAction(bool $eligible = true): ClaimOffer
     {
-        return new ClaimOffer($this->connection, new class ($eligible) implements EligibilityPolicyInterface {
+        return new ClaimOffer(new class ($eligible) implements EligibilityPolicyInterface {
             public function __construct(private bool $eligible)
             {
             }

@@ -46,7 +46,7 @@ final class ClaimOfferTest extends DatabaseTestCase
     {
         $offer = $this->createOffer();
 
-        foreach ([new ClaimOffer($this->connection), $this->claimAction(false)] as $action) {
+        foreach ([new ClaimOffer(), $this->claimAction(false)] as $action) {
             try {
                 $action->handle($offer->id, 'members', '7');
                 self::fail('The claim must be denied.');
@@ -70,7 +70,7 @@ final class ClaimOfferTest extends DatabaseTestCase
     {
         $offer = $this->createOffer(['redemption_limit_per_user' => 1]);
         $receipt = $this->claimAction()->handle($offer->id, 'members', '7');
-        (new CancelRedemption($this->connection))->handle($receipt->token, 'members', '7');
+        (new CancelRedemption())->handle($receipt->token, 'members', '7');
 
         $this->claimAction()->handle($offer->id, 'members', '7');
 
@@ -131,13 +131,13 @@ final class ClaimOfferTest extends DatabaseTestCase
             $this->claimAction()->handle($offer->id, 'members', (string) $tenantId, [], $tenant);
         }
 
-        $claims = (new ListRedemptions($this->connection))->handle(['tenant' => $this->tenant(2)]);
-        $offers = (new ListAvailableOffers($this->connection))->handle(['tenant' => $this->tenant(2)]);
+        $claims = (new ListRedemptions())->handle(['tenant' => $this->tenant(2)]);
+        $offers = (new ListAvailableOffers())->handle(['tenant' => $this->tenant(2)]);
 
         self::assertSame(['2'], array_map(static fn ($claim) => (string) $claim->subject_id, $claims));
         self::assertSame(['Offer 2'], array_map(static fn ($item) => $item->name, $offers));
         self::assertInstanceOf(Offers::class, $offers[0]->getManager());
-        self::assertCount(2, (new ListRedemptions($this->connection))->handle());
+        self::assertCount(2, (new ListRedemptions())->handle());
     }
 
     public function testClaimCanBeRedeemedOnce(): void
@@ -145,11 +145,11 @@ final class ClaimOfferTest extends DatabaseTestCase
         $offer = $this->createOffer();
         $receipt = $this->claimAction()->handle($offer->id, 'members', '7');
 
-        $redemption = (new RedeemOffer($this->connection))->handle($receipt->token, 'members', '7');
+        $redemption = (new RedeemOffer())->handle($receipt->token, 'members', '7');
         self::assertSame('redeemed', $redemption->status);
 
         $this->expectException(RedemptionStateException::class);
-        (new RedeemOffer($this->connection))->handle($receipt->token, 'members', '7');
+        (new RedeemOffer())->handle($receipt->token, 'members', '7');
     }
 
     private function claimedCount(int $offerId): int

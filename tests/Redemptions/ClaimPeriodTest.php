@@ -67,7 +67,7 @@ final class ClaimPeriodTest extends DatabaseTestCase
     public function testRemovingTheLimitRemovesThePeriod(): void
     {
         $offer = $this->createOffer(['redemption_limit_per_user' => 2, 'limit_period' => 'month']);
-        $update = new UpdateOffer($this->connection);
+        $update = new UpdateOffer();
 
         self::assertSame('month', $update->handle($offer->id, ['redemption_limit_per_user' => 3])->limit_period);
         self::assertSame('year', $update->handle($offer->id, ['limit_period' => 'year'])->limit_period);
@@ -85,7 +85,7 @@ final class ClaimPeriodTest extends DatabaseTestCase
 
     private function allowance(\Marktic\Offers\Offers\Models\Offer $offer): \Marktic\Offers\Redemptions\Actions\ClaimAllowance
     {
-        return (new GetClaimAllowance($this->connection))->handle($offer, 'members', '7');
+        return (new GetClaimAllowance())->handle($offer, 'members', '7');
     }
 
     private function assertClaimRefused(int $offerId): void

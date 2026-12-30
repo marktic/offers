@@ -8,9 +8,15 @@ use Nip\Database\Connections\Connection;
 use Nip\Database\Metadata\Manager;
 use PDO;
 
-/** Only describes tables, which is all that creating a repository needs. */
+/** An in-memory database for the models. bytic/database itself only knows MySQL. */
 final class SqliteConnection extends Connection
 {
+    public function __construct(PDO $pdo)
+    {
+        parent::__construct($pdo);
+        $this->setAdapter(new SqliteQueryAdapter($pdo));
+    }
+
     public function getMetadata()
     {
         return $this->metadata ??= new class ($this->pdo) extends Manager {
