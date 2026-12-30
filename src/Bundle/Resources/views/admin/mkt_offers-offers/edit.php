@@ -2,9 +2,4 @@
 
 declare(strict_types=1);
 ?>
-<?= $this->load(
-    'AdminBase::/abstract/edit',
-    ['add' => true]
-); ?>
-
-<?= $this->load('MarkticOffers::/mkt_offers-offers/modules/item/images', ['item' => $this->item]); ?>
+<?= $this->load('/mkt_offers-offers/modules/edit-with-images', ['controller' => 'mkt_offers-offers']); ?>
