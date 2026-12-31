@@ -45,10 +45,13 @@ Logos can have any size and shape, whatever minimum the host configures; their
 `thumb` fits within 400 × 400 px. Override `registerMediaCollections()` and
 `registerMediaConversions()` on the record to change this.
 
-The admin edit pages include the upload panels. Mount their actions with the
-`Bundle\Admin\Controllers\Async` traits. They need the same
-`getOffersTenantFromRequest()` as the admin controllers, so that images can't be
-uploaded to another tenant's records.
+The admin view pages of offers and partners include the upload panels; the edit
+pages only have the form. Mount the upload actions with the
+`Bundle\Admin\Controllers\Async` traits, in controllers that only signed-in
+admins can open. They need the same `getOffersTenantFromRequest()` as the admin
+controllers, so that images can't be uploaded to another tenant's records. They
+only accept POST requests from the host's own pages; override
+`assertMediaRequestProtected()` to check more.
 
 ## Host-specific records and repositories
 

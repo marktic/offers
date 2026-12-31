@@ -6,9 +6,8 @@ namespace Marktic\Offers\Bundle\Admin\Controllers\Async;
 
 /**
  * Media upload actions must be mounted only in the host's authenticated admin
- * route stack with CSRF validation enabled. This trait does not add either
- * route layer itself; the consuming controller must implement the fail-closed
- * assertMediaRequestProtected() guard.
+ * route stack. By default they accept only POST requests from the host's own
+ * pages; override assertMediaRequestProtected() to check more.
  */
 trait OffersControllerTrait
 {
