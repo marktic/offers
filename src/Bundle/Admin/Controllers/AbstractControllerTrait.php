@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Marktic\Offers\Bundle\Admin\Controllers;
 
-use ByTIC\MediaLibraryModule\MediaModule;
 use Marktic\Offers\AbstractBase\Models\Tenancy\TenantFilter;
 use Marktic\Offers\Bundle\Base\Forms\FormModel;
 use Marktic\Offers\Bundle\Base\Library\View\ViewUtility;
@@ -69,8 +68,6 @@ trait AbstractControllerTrait
     {
         parent::edit();
 
-        // Loading these from the view is too late for the stylesheet.
-        MediaModule::initAssets();
         $this->getView()->set('title', EncodedHtmlString::encode($this->getModelFromRequest()->getName()));
     }
 

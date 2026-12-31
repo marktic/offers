@@ -6,11 +6,12 @@ namespace Marktic\Offers\Bundle\Admin\Controllers\Async;
 
 use ByTIC\MediaLibraryModule\Application\Modules\AbstractModule\Controllers\Traits\HasMediaAsyncTrait;
 use Marktic\Offers\Bundle\Admin\Controllers\HasOffersTenantTrait;
+use Marktic\Offers\Utility\SameOriginRequest;
 
 /**
- * The host must implement assertMediaRequestProtected() using its authenticated
- * admin and CSRF mechanisms. Every public media action delegates through that
- * guard first.
+ * The host's controller must only let signed-in admins in. Every public media
+ * action first goes through assertMediaRequestProtected(), which a host can
+ * override to use its own CSRF tokens.
  */
 trait HasProtectedMediaAsyncTrait
 {
@@ -34,7 +35,13 @@ trait HasProtectedMediaAsyncTrait
         setDefaultMediaItem as private performSetDefaultMediaItem;
     }
 
-    abstract protected function assertMediaRequestProtected(): void;
+    /** Uploads and changes are only accepted from the host's own pages. */
+    protected function assertMediaRequestProtected(): void
+    {
+        if (!SameOriginRequest::isPost($this->getRequest())) {
+            $this->dispatchAccessDeniedResponse();
+        }
+    }
 
     public function uploadAttachment()
     {
