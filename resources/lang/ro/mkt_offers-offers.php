@@ -110,8 +110,4 @@ return [
     'mkt_offers-offers.messages.claim.exhausted' => 'Toate codurile acestei oferte au fost revendicate.',
     'mkt_offers-offers.messages.claim.unavailable' => 'Nu poți revendica această ofertă.',
     'mkt_offers-offers.messages.claim.limit' => 'Ai folosit deja toate revendicările pentru această ofertă.',
-    'images.label.default' => 'Principală',
-    'images.label.isDefault' => 'Principală',
-    'images.label.defaultBtn' => 'Fă principală',
-    'images.label.delete' => 'Șterge imaginea',
 ];

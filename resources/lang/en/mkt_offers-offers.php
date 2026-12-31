@@ -113,8 +113,4 @@ return [
     'mkt_offers-offers.messages.claim.exhausted' => 'All codes of this offer have been claimed.',
     'mkt_offers-offers.messages.claim.unavailable' => 'You can’t claim this offer.',
     'mkt_offers-offers.messages.claim.limit' => 'You already used all your claims for this offer.',
-    'images.label.default' => 'Main',
-    'images.label.isDefault' => 'Main',
-    'images.label.defaultBtn' => 'Make main',
-    'images.label.delete' => 'Delete image',
 ];
